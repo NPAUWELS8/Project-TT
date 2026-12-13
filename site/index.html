@@ -161,6 +161,23 @@ body.f-niels #nNiels{transform:translateY(-34vh) scale(.6);transform-origin:left
 #objectives a{color:var(--copper);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 #objectives a:hover{color:var(--ink)}
 ol.obj,ul.obj{margin:0;padding:0}
+.story{list-style:none;margin:0;padding:0 0 0 26px;position:relative;display:grid;gap:20px}
+.story::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--copper),rgba(224,120,78,.15))}
+.story li{position:relative}
+.story li::before{content:"";position:absolute;left:-25px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--copper);box-shadow:0 0 0 4px rgba(224,120,78,.2)}
+.story li.soon::before{background:var(--night);border:2px solid var(--copper);box-shadow:none;width:8px;height:8px}
+.story .when{font:800 13px/1 var(--f-game);letter-spacing:.12em;text-transform:uppercase;color:var(--peach)}
+.story b{display:block;font:800 20px/1.15 var(--f-game);letter-spacing:.03em;text-transform:uppercase;margin:5px 0 6px}
+.story p{font-size:15px;color:var(--mute)}
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.world{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(235,207,196,.05);display:grid;gap:6px}
+.world small{font:800 12px/1 var(--f-game);letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
+.world b{font:800 17px/1.15 var(--f-game);letter-spacing:.03em;text-transform:uppercase}
+.world.soon{border-style:dashed;opacity:.7}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.team div{border-left:3px solid var(--copper);padding:4px 0 4px 12px}
+.team b{display:block;font:800 22px/1.1 var(--f-game);text-transform:uppercase;margin-bottom:4px}
+.team p{font-size:15px;color:var(--mute)}
 .phase{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .phase time{font:800 22px/1.1 var(--f-game);color:var(--peach);font-variant-numeric:tabular-nums}
 .phase b{font:800 16px/1.2 var(--f-game);letter-spacing:.05em;text-transform:uppercase}
@@ -247,7 +264,10 @@ ol.obj,ul.obj{margin:0;padding:0}
 
 /* ---------- phone ---------- */
 @media (max-width:760px){
-  #tabs button.t{font-size:15px;padding:8px 8px}
+  #tabs{padding-left:8px;padding-right:8px}
+  #tabs .row{gap:0}
+  #tabs button.t{font-size:15px;padding:8px 6px}
+  #tabs button.t.on::after{left:6px;right:6px}
   #tabs kbd{display:none}
   .name{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));font-size:44px;gap:8px;padding:8px}
   #nNiels{left:8px} #nFloor{right:8px}
@@ -274,6 +294,7 @@ ol.obj,ul.obj{margin:0;padding:0}
   .two{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:420px){ #hints .lbl{display:none} }
+@media (max-width:360px){ #tabs button.t{font-size:13.5px;padding:8px 5px} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -297,6 +318,7 @@ ol.obj,ul.obj{margin:0;padding:0}
     <button class="t" data-tab="invite" role="tab" data-i18n="tabInvite">Invite</button>
     <button class="t" data-tab="brief" role="tab" data-i18n="tabBrief">Brief</button>
     <button class="t" data-tab="progress" role="tab" data-i18n="tabProgress">Progress</button>
+    <button class="t" data-tab="story" role="tab" data-i18n="tabStory">Storyline</button>
   </div>
   <kbd>E</kbd>
 </header>
@@ -307,6 +329,18 @@ ol.obj,ul.obj{margin:0;padding:0}
 <aside id="traits" class="r hide" aria-live="polite"></aside>
 
 <!-- ================= PANELS ================= -->
+<section class="panel hide" id="p-story" aria-label="Our story" data-i18n-aria="ariaStory">
+  <div><div class="kicker" data-i18n="storyKicker">Story mode</div><h2 data-i18n="storyTitle">How it started</h2></div>
+  <p data-i18n="storyIntro">Previously on Floor &amp; Niels…</p>
+  <ol class="story" id="storyList"></ol>
+  <div><div class="kicker" data-i18n="worldsKicker">Worlds explored</div></div>
+  <div class="worlds" id="worlds"></div>
+  <div><div class="kicker" data-i18n="squadKicker">Multiplayer events</div></div>
+  <ul class="obj" id="squad"></ul>
+  <div><div class="kicker" data-i18n="teamKicker">The co-op team</div></div>
+  <div class="team" id="team"></div>
+</section>
+
 <section class="panel hide" id="p-invite" aria-label="Your invite" data-i18n-aria="ariaInvite"></section>
 
 <section class="panel hide" id="p-brief" aria-label="Practical information" data-i18n-aria="ariaBrief">
@@ -476,9 +510,52 @@ const GUILT = [
 ];
 const DODGE = [L('Nice try.','Goed geprobeerd.'), L('Too slow!','Te traag!'), L('Okay, okay. You can click me now.','Oké, oké. Je mag nu klikken.')];
 
+// Storyline tab. Each chapter: [when, title, text, 1 = still to come]
+const STORY = [
+  [L('Nov 2020','nov 2020'), L('Chapter 1 · Fifteen minutes','Hoofdstuk 1 · Een kwartier'),
+   L('A weekday evening in the middle of COVID. The student bar of the economics faculty only had chairs, because dancing wasn’t allowed. Niels was passing by on his way home when old classmates pulled him in. Floor came in as “a friend of” and sat down next to him. After fifteen minutes the bar had to close, but the spark was there. She added him on Facebook, he sent the first message.',
+     'Een weekavond midden in de coronatijd. In het studentencafé van de faculteit economie stonden enkel stoelen, want dansen mocht niet. Niels kwam voorbij op weg naar huis toen oude studiegenoten hem naar binnen haalden. Floor kwam binnen als “een vriendin van” en ging naast hem zitten. Na een kwartier moest het café dicht, maar de vonk was er. Zij voegde hem toe op Facebook, hij stuurde het eerste berichtje.')],
+  [L('2020 – 2023','2020 – 2023'), L('Chapter 2 · The house in Leuven','Hoofdstuk 2 · Het huis in Leuven'),
+   L('Niels lived with friends in a co-house in Leuven. Floor loved coming over, so often that she became the unofficial extra housemate.',
+     'Niels woonde met vrienden in een cohousing in Leuven. Floor kwam er maar al te graag, zo vaak dat ze er de onofficiële extra huisgenote werd.')],
+  [L('Oct 2022','okt 2022'), L('Chapter 3 · Floor starts working','Hoofdstuk 3 · Floor gaat werken'),
+   L('Floor started working. Both of them at work now: time for the next step.',
+     'Floor begon te werken. Allebei aan de slag: tijd voor de volgende stap.')],
+  [L('Dec 2022 – Apr 2023','dec 2022 – apr 2023'), L('Chapter 4 · Moving in together','Hoofdstuk 4 · Samenwonen'),
+   L('In December the house hunt began. They found their home in Mechelen and moved in in April 2023. IKEA was survived. A teddy bear was adopted.',
+     'In december begon de zoektocht naar een huis. Ze vonden hun thuis in Mechelen en verhuisden in april 2023. IKEA werd overleefd. Er werd een teddybeer geadopteerd.')],
+  [L('Nov 2024 – Sep 2025','nov 2024 – sep 2025'), L('Chapter 5 · The proposal','Hoofdstuk 5 · Het aanzoek'),
+   L('For ten months, Niels secretly built a website for Floor, writing every line of code himself. She had to beat game after game, full of inside jokes and plot twists, to unlock one final location: the Zomertuin in Vrijbroekpark, Mechelen. Niels was waiting there. She said yes.',
+     'Tien maanden lang bouwde Niels in het geheim een website voor Floor, en schreef hij elke lijn code zelf. Ze moest spel na spel uitspelen, vol inside jokes en plotwendingen, om één laatste locatie te ontgrendelen: de Zomertuin in het Vrijbroekpark in Mechelen. Daar stond Niels te wachten. Ze zei ja.')],
+  ['01/05/2027', L('Chapter 6 · The wedding','Hoofdstuk 6 · De bruiloft'),
+   L('The big day at ’t Outfort. This is the chapter you’re part of.',
+     'De grote dag in ’t Outfort. Dit is het hoofdstuk waarin jij meespeelt.'), 1],
+];
+// Trips: [year, place, 1 = still to come]
+const WORLDS = [
+  ['2022', L('Tuscany, Italy','Toscane, Italië')],
+  ['2023', L('Champagne, France','Champagne, Frankrijk')],
+  ['2024', L('Slovenia & Croatia','Slovenië & Kroatië')],
+  ['2025', L('Iceland','IJsland')],
+  ['2026', L('Provence, France','Provence, Frankrijk')],
+  ['2027', L('Honeymoon: ???','Huwelijksreis: ???'), 1],
+];
+const SQUAD = [
+  [L('Ski trips','Skireizen'), L('2024 and 2025 with a big group of friends, both times to Champagny in La Plagne.','2024 en 2025 met een grote vriendengroep, beide keren naar Champagny in La Plagne.')],
+  [L('Summer camping','Zomerkamping'), L('Every summer, the same squad goes camping. Annual event, attendance mandatory.','Elke zomer trekt diezelfde bende op kampeertrip. Jaarlijks event, aanwezigheid verplicht.')],
+];
+const TEAM = [
+  ['Niels', L('Nerd, gamer and now and then a workaholic. Still drops everything for a good evening with friends.','Nerd, gamer en af en toe een workaholic. Laat toch alles vallen voor een goede avond met vrienden.')],
+  ['Floor', L('A social busy bee who loves time with friends and family, and lights up when she sees the people she loves happy.','Een sociale bezige bij die dol is op tijd met vrienden en familie, en straalt wanneer ze de mensen die ze graag ziet gelukkig ziet.')],
+];
+
 /* ================= INTERFACE TEXT ================= */
 const UI = {
   artErr: L("The illustration didn't load.", 'De illustratie kon niet laden.'),
+  tabStory: L('Storyline','Verhaal'), ariaStory: L('Our story','Ons verhaal'),
+  storyKicker: L('Story mode','Verhaalmodus'), storyTitle: L('How it started','Hoe het begon'), storyIntro: L('Previously on Floor &amp; Niels…','Eerder in Floor &amp; Niels…'),
+  worldsKicker: L('Worlds explored','Ontdekte werelden'), world: L('World','Wereld'), comingSoon: L('Coming soon','Binnenkort'),
+  squadKicker: L('Multiplayer events','Multiplayer-events'), teamKicker: L('The co-op team','Het co-opteam'),
   tabInvite: L('Invite','Uitnodiging'), tabBrief: L('Brief','Info'), tabProgress: L('Progress','Voortgang'),
   ariaInvite: L('Your invite','Je uitnodiging'), ariaBrief: L('Practical information','Praktische info'), ariaProgress: L('Wedding progress','Voortgang van de bruiloft'),
   ariaLang: L('Language','Taal'), ariaStart: L('Press start','Druk op start'),
@@ -564,6 +641,10 @@ function renderStatic(){
   $('#objectives').innerHTML = OBJECTIVES.map(([ti,d,c]) => `<li><span class="box"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div>${tx(c) ? `<span class="chip">${tx(c)}</span>` : '<span></span>'}</li>`).join('');
   $('#phases').innerHTML = PHASES.map(([ti,b,p]) => `<div class="phase"><time>${ti}</time><div><b>${tx(b)}</b><p>${tx(p)}</p></div></div>`).join('');
   $('#achList').innerHTML = ACHIEVEMENTS.map(([ti,d,ok]) => `<li><span class="box ${ok?'done':''}"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div><span class="chip" style="${ok?'':'opacity:.5'}">${ok ? t('unlocked') : t('locked')}</span></li>`).join('');
+  $('#storyList').innerHTML = STORY.map(([w,ti,p,soon]) => `<li class="${soon?'soon':''}"><span class="when">${tx(w)}</span><b>${tx(ti)}</b><p>${tx(p)}</p></li>`).join('');
+  $('#worlds').innerHTML = WORLDS.map(([y,pl,soon],i) => `<div class="world ${soon?'soon':''}"><small>${t('world')} ${i+1} · ${y}</small><b>${tx(pl)}</b></div>`).join('');
+  $('#squad').innerHTML = SQUAD.map(([ti,p]) => `<li><span class="box done"></span><div><b>${tx(ti)}</b><p>${tx(p)}</p></div><span></span></li>`).join('');
+  $('#team').innerHTML = TEAM.map(([n,p]) => `<div><b>${n}</b><p>${tx(p)}</p></div>`).join('');
 }
 renderStatic();
 const done = ACHIEVEMENTS.filter(a => a[2]).length, pct = Math.round(done/ACHIEVEMENTS.length*100);
@@ -877,14 +958,14 @@ for (const b of document.querySelectorAll('.name')){
 $('#traits').addEventListener('mouseenter', cancelWant);
 
 /* ================= TABS ================= */
-const TABS = ['duo','invite','brief','progress'];
+const TABS = ['duo','invite','brief','progress','story'];
 function setTab(tab){
   state.tab = tab;
   document.querySelectorAll('#tabs .t').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const duo = tab === 'duo';
   document.querySelectorAll('.name').forEach(n => n.classList.toggle('hide', !duo));
   if (!duo){ setFocus(null); }
-  for (const p of ['invite','brief','progress']) $('#p-'+p).classList.toggle('hide', p !== tab);
+  for (const p of ['story','invite','brief','progress']) $('#p-'+p).classList.toggle('hide', p !== tab);
   if (tab === 'invite') renderInvite();
   if (tab === 'progress'){ $('#pbar').style.width = '0'; $('#pct').textContent = '0%'; requestAnimationFrame(() => { $('#pbar').style.transition = 'width 1.2s cubic-bezier(.2,1,.4,1)'; $('#pbar').style.width = pct + '%'; countUp($('#pct'), pct); }); }
   retarget(false);

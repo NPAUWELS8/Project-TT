@@ -308,7 +308,7 @@ ol.obj,ul.obj{margin:0;padding:0}
   <div><div class="kicker">Mission briefing</div><h2>Operation: I do</h2></div>
   <p>Your objectives for the big day. Intel is still coming in; fields marked TBA unlock later.</p>
   <ul class="obj" id="objectives"></ul>
-  <div><div class="kicker">Mission phases · times to be confirmed</div></div>
+  <div><div class="kicker">Mission phases</div></div>
   <div id="phases"></div>
 </section>
 
@@ -414,7 +414,7 @@ const OBJECTIVES = [
   ['Bring loot (optional)','Your presence is the present. A contribution to the honeymoon fund is welcome; details later.','TBA'],
   ['Side quest: kids','Your invite says who is included. Ask us before you ask the babysitter.',''],
 ];
-const PHASES = [['15:30','Ceremony','Tissues provided.'],['16:30','Reception','Bubbles, hugs, group photos.'],['19:30','Dinner','Diferent choices.'],['22:00','Party','Your song request comes back to haunt you.'],['03:00','Credits roll','Taxi, bed, glass of water.']];
+const PHASES = [['15:30','Arrival','Player spawn point. Grab a drink, find your seat.'],['16:00','Ceremony','Tissues provided.'],['17:00','Reception & dinner','Bubbles, hugs, group photos. Then dinner, with different choices.'],['21:00','Dance party','Your song request comes back to haunt you.'],['03:00','Credits roll','Taxi, bed, glass of water.']];
 const ACHIEVEMENTS = [['Player 2 has joined','Met each other.',1],['Co-op mode unlocked','Moved in together. Survived IKEA. Bought a teddy bear.',1],['The question','Proposal. Said yes.',1],['Venue secured','Contract signed.',1],['Invites sent','Paper invites are in the post.',1],['Final boss','The wedding day itself.',0]];
 const TIPS = ['Tip: The bar opens right after the vows.','Tip: Speeches longer than 5 minutes trigger the fries.','Tip: You can RSVP faster than Floor can make a spreadsheet.','Tip: Dance like nobody is filming. Everybody is filming.','Loading emotional speeches…','Tip: Hold Niels’s hand to restore 20 HP.'];
 
@@ -424,7 +424,7 @@ $('#phases').innerHTML = PHASES.map(([t,b,p]) => `<div class="phase"><time>${t}<
 $('#achList').innerHTML = ACHIEVEMENTS.map(([t,d,ok]) => `<li><span class="box ${ok?'done':''}"></span><div><b>${t}</b><p>${d}</p></div><span class="chip" style="${ok?'':'opacity:.5'}">${ok?'Unlocked':'Locked'}</span></li>`).join('');
 const done = ACHIEVEMENTS.filter(a => a[2]).length, pct = Math.round(done/ACHIEVEMENTS.length*100);
 
-const wedding = new Date(2027, 4, 1, 14, 0);   // 01/05/2027 (months count from 0, so 4 = May)
+const wedding = new Date(2027, 4, 1, 16, 0);   // ceremony 01/05/2027 16:00 (months count from 0, so 4 = May)
 const tickDays = () => { $('#days').textContent = Math.max(0, Math.ceil((wedding - new Date())/86400000)); };
 tickDays(); setInterval(tickDays, 60000);
 

@@ -837,9 +837,13 @@ for (const el of document.querySelectorAll('#tabs, #statbar, #hints, #rating')){
 stage.addEventListener('click', e => {
   if (!state.started || state.tab !== 'duo') return;
   const who = hit(e);
-  if (e.pointerType === 'mouse' || !e.pointerType){ if (who && who !== state.focus) setFocus(who, 'hover'); return; }
+  // Mouse: clicking only focuses. Touch screens (no hover, e.g. phones; Safari doesn't report taps as touch,
+  // so we go by the device): tap a character to zoom in, tap again anywhere to zoom out, tap the other one to switch.
+  if (!touch){ if (who && who !== state.focus) setFocus(who, 'hover'); return; }
   setFocus(who && who !== state.focus ? who : null);
 });
+// On touch screens the trait card covers part of the screen: tapping it zooms out too (scrolling it doesn't).
+$('#traits').addEventListener('click', () => { if (touch && state.focus && state.tab === 'duo') setFocus(null); });
 
 /* ================= FOCUS + TRAITS ================= */
 function setFocus(who, src){

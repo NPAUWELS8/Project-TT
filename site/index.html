@@ -95,6 +95,10 @@ kbd{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 
 #tabs button.t.on{color:var(--copper)}
 #tabs button.t.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;background:var(--copper)}
 #tabs kbd{flex:none}
+#lang{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:16px;z-index:60;display:flex;background:rgba(31,16,12,.82);border:1px solid var(--line);border-radius:8px;padding:3px}
+#lang button{background:none;border:0;border-radius:5px;padding:6px 9px;font:800 14px/1 var(--f-game);letter-spacing:.08em;color:var(--mute)}
+#lang button[aria-pressed="true"]{background:var(--copper);color:var(--night)}
+#lang button:hover:not([aria-pressed="true"]){color:var(--ink)}
 
 /* ---------- names ---------- */
 .name{position:fixed;top:44%;z-index:10;background:none;border:0;padding:12px;display:flex;align-items:center;gap:16px;font:900 clamp(44px,7.5vw,104px)/1 var(--f-game);text-transform:uppercase;color:var(--ink);letter-spacing:.01em;transition:opacity .45s, transform .45s;text-shadow:0 4px 30px rgba(31,16,12,.35)}
@@ -266,6 +270,7 @@ ol.obj,ul.obj{margin:0;padding:0}
   #hints button{padding:8px 10px}
   #hints button kbd{display:none}
   #rating{display:none}
+  #lang{top:auto;right:auto;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .two{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:420px){ #hints .lbl{display:none} }
@@ -281,7 +286,7 @@ ol.obj,ul.obj{margin:0;padding:0}
     <div class="char" id="c-niels"><div class="body"><div class="shine"></div></div><div class="emote"></div></div>
     <div class="char" id="c-floor"><div class="body"><div class="shine"></div></div><div class="emote"></div></div>
   </div></div>
-  <p id="artErr" hidden>The illustration didn't load.</p>
+  <p id="artErr" hidden data-i18n="artErr">The illustration didn't load.</p>
 </div>
 
 <!-- ================= HUD ================= -->
@@ -289,9 +294,9 @@ ol.obj,ul.obj{margin:0;padding:0}
   <kbd>Q</kbd>
   <div class="row" role="tablist">
     <button class="t on" data-tab="duo" role="tab">Floor &amp; Niels</button>
-    <button class="t" data-tab="invite" role="tab">Invite</button>
-    <button class="t" data-tab="brief" role="tab">Brief</button>
-    <button class="t" data-tab="progress" role="tab">Progress</button>
+    <button class="t" data-tab="invite" role="tab" data-i18n="tabInvite">Invite</button>
+    <button class="t" data-tab="brief" role="tab" data-i18n="tabBrief">Brief</button>
+    <button class="t" data-tab="progress" role="tab" data-i18n="tabProgress">Progress</button>
   </div>
   <kbd>E</kbd>
 </header>
@@ -302,58 +307,58 @@ ol.obj,ul.obj{margin:0;padding:0}
 <aside id="traits" class="r hide" aria-live="polite"></aside>
 
 <!-- ================= PANELS ================= -->
-<section class="panel hide" id="p-invite" aria-label="Your invite"></section>
+<section class="panel hide" id="p-invite" aria-label="Your invite" data-i18n-aria="ariaInvite"></section>
 
-<section class="panel hide" id="p-brief" aria-label="Practical information">
-  <div><div class="kicker">Mission briefing</div><h2>Operation: I do</h2></div>
-  <p>Your objectives for the big day. Intel is still coming in; fields marked TBA unlock later.</p>
+<section class="panel hide" id="p-brief" aria-label="Practical information" data-i18n-aria="ariaBrief">
+  <div><div class="kicker" data-i18n="briefKicker">Mission briefing</div><h2 data-i18n="briefTitle">Operation: I do</h2></div>
+  <p data-i18n="briefIntro">Your objectives for the big day. Intel is still coming in; fields marked TBA unlock later.</p>
   <ul class="obj" id="objectives"></ul>
-  <div><div class="kicker">Mission phases</div></div>
+  <div><div class="kicker" data-i18n="phasesKicker">Mission phases</div></div>
   <div id="phases"></div>
 </section>
 
-<section class="panel hide" id="p-progress" aria-label="Wedding progress">
-  <div><div class="kicker">Campaign progress</div><h2>Road to the altar</h2></div>
-  <div style="display:flex;align-items:end;gap:14px"><span class="big" id="pct">0%</span><span class="sub" style="padding-bottom:8px">complete. Main quest still running.</span></div>
+<section class="panel hide" id="p-progress" aria-label="Wedding progress" data-i18n-aria="ariaProgress">
+  <div><div class="kicker" data-i18n="progKicker">Campaign progress</div><h2 data-i18n="progTitle">Road to the altar</h2></div>
+  <div style="display:flex;align-items:end;gap:14px"><span class="big" id="pct">0%</span><span class="sub" style="padding-bottom:8px" data-i18n="progSub">complete. Main quest still running.</span></div>
   <div class="bar"><i id="pbar" style="width:0"></i></div>
   <ul class="obj" id="achList"></ul>
 </section>
 
 <div id="statbar" class="hud hide">
-  <span class="love"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F2A08E" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Crazy in love (4/4)</span>
+  <span class="love"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F2A08E" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span data-i18n="love">Crazy in love (4/4)</span></span>
   <i class="sep x"></i>
-  <span class="x"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="6" fill="none" stroke="#E0784E" stroke-width="2"/><circle cx="15" cy="10" r="6" fill="none" stroke="#F2D5C8" stroke-width="2"/></svg><b id="days" style="font-weight:800">000</b>&nbsp;days to go</span>
+  <span class="x"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="6" fill="none" stroke="#E0784E" stroke-width="2"/><circle cx="15" cy="10" r="6" fill="none" stroke="#F2D5C8" stroke-width="2"/></svg><b id="days" style="font-weight:800">000</b>&nbsp;<span data-i18n="daysToGo">days to go</span></span>
   <i class="sep x" id="crewSep" hidden></i>
-  <span id="crew" hidden title="Guests who accepted / guests invited"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="#F2D5C8"/><circle cx="16" cy="8" r="3.2" fill="#E0784E"/><path d="M2 20c0-3.6 2.7-6 6-6s6 2.4 6 6zM10 20c0-3.6 2.7-6 6-6s6 2.4 6 6z" fill="#E0784E" opacity=".85"/></svg><b id="crewN" style="font-weight:800">0</b>/<span id="crewMax">0</span>&nbsp;<span class="x">players&nbsp;</span>confirmed</span>
+  <span id="crew" hidden title="Guests who accepted / guests invited" data-i18n-title="crewTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="#F2D5C8"/><circle cx="16" cy="8" r="3.2" fill="#E0784E"/><path d="M2 20c0-3.6 2.7-6 6-6s6 2.4 6 6zM10 20c0-3.6 2.7-6 6-6s6 2.4 6 6z" fill="#E0784E" opacity=".85"/></svg><b id="crewN" style="font-weight:800">0</b>/<span id="crewMax">0</span>&nbsp;<span class="x"><span data-i18n="players">players</span>&nbsp;</span><span data-i18n="confirmed">confirmed</span></span>
   <i class="sep"></i>
   <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#EBCFC4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#EBCFC4"/></svg><b id="player" style="font-weight:800">Not signed in</b></span>
 </div>
 <div id="hints" class="hud hide">
   <button id="signBtn" type="button"><kbd>Enter</kbd><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg><span class="lbl" id="signLbl">Sign in as guest</span></button>
 </div>
-<div id="rating" class="hud hide"><b>L</b><span><strong style="color:var(--ink)">Rated L for Love.</strong> Contains emotional speeches, mild dancing and excessive fries.</span></div>
+<div id="rating" class="hud hide"><b>L</b><span data-i18n="rating"><strong style="color:var(--ink)">Rated L for Love.</strong> Contains emotional speeches, mild dancing and excessive fries.</span></div>
 
 <!-- ================= WHO'S PLAYING ================= -->
 <div id="signin" class="hide" role="dialog" aria-modal="true" aria-labelledby="whoTitle">
   <div class="who">
-    <h2 id="whoTitle">Who's playing?</h2>
+    <h2 id="whoTitle" data-i18n="whoTitle">Who's playing?</h2>
     <div class="profiles">
-      <div class="prof host"><div class="av">F</div>Floor<small>Host</small></div>
-      <div class="prof host"><div class="av">N</div>Niels<small>Host</small></div>
-      <div class="prof add"><div class="av">+</div>Guest<small>That's you</small></div>
+      <div class="prof host"><div class="av">F</div>Floor<small data-i18n="hostF">Host</small></div>
+      <div class="prof host"><div class="av">N</div>Niels<small data-i18n="host">Host</small></div>
+      <div class="prof add"><div class="av">+</div><span data-i18n="guest">Guest</span><small data-i18n="thatsYou">That's you</small></div>
     </div>
     <form class="code" id="codeForm" autocomplete="off">
-      <label for="code" style="position:absolute;left:-9999px">Invite code</label>
+      <label for="code" style="position:absolute;left:-9999px" data-i18n="codeLabel">Invite code</label>
       <input id="code" placeholder="FN-XXXXXX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      <button class="btn" type="submit">Sign in</button>
+      <button class="btn" type="submit" data-i18n="signIn">Sign in</button>
     </form>
     <p id="err" aria-live="polite"></p>
-    <div class="demo">The code is on your paper invite.<span id="demoCodes" hidden> Demo codes:
+    <div class="demo"><span data-i18n="codeHint">The code is on your paper invite.</span><span id="demoCodes" hidden><span data-i18n="demoCodes"> Demo codes:</span>
       <button type="button" data-code="FN-TOM">FN-TOM</button>
       <button type="button" data-code="FN-OMA">FN-OMA</button>
       <button type="button" data-code="FN-LNB">FN-LNB</button></span>
     </div>
-    <div><button class="btn alt" type="button" id="cancel">Back <kbd style="margin-left:6px">Esc</kbd></button></div>
+    <div><button class="btn alt" type="button" id="cancel"><span data-i18n="back">Back</span> <kbd style="margin-left:6px">Esc</kbd></button></div>
   </div>
 </div>
 
@@ -361,17 +366,21 @@ ol.obj,ul.obj{margin:0;padding:0}
 <div id="ach" class="hide" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<div id="lang" role="group" aria-label="Language" data-i18n-aria="ariaLang">
+  <button type="button" data-lang="nl" lang="nl">NL</button><button type="button" data-lang="en" lang="en">EN</button>
+</div>
+
 <!-- ================= TITLE SCREEN ================= -->
-<div id="title" role="button" tabindex="0" aria-label="Press start">
+<div id="title" role="button" tabindex="0" aria-label="Press start" data-i18n-aria="ariaStart">
   <div>
     <div class="logo ttl-logo">
       <span class="its">It's</span>
       <h1>Wedding<br>Time</h1>
-      <div class="by">A Floor &amp; Niels production · 2027</div>
+      <div class="by" data-i18n="production">A Floor &amp; Niels production · 2027</div>
     </div>
     <div class="boot">
       <div class="load" id="load"><i id="loadI"></i></div>
-      <p class="tip" id="tip">Loading the dance floor…</p>
+      <p class="tip" id="tip" data-i18n="loadingFloor">Loading the dance floor…</p>
       <p class="press hide" id="press">Press any key</p>
     </div>
   </div>
@@ -385,15 +394,160 @@ const touch = matchMedia('(hover: none)').matches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state = { started:false, tab:'duo', focus:null, guest:null, answer:null };
 
-/* ================= DATA (placeholders) ================= */
-const TRAITS = {
-  floor:{ name:'Floor', emote:'Ma Nieeels!', cls:'The Mastermind', lvl:'Lvl 26', sub:'Main character · Co-op partner of Niels',
-    stats:[['Dance moves',8],['Planning',10],['Patience',6],['Cooking',7],['Punctuality',9]],
-    perks:[['Special ability','Finds the best restaurant in any city within 30 seconds.'],['Weakness','Scrolling endlesly on TikTok'],['Signature item','Croissant pantoffelkes']] },
-  niels:{ name:'Niels', emote:'Hallokes!', cls:'The Gamer', lvl:'Lvl 30', sub:'Main character · Co-op partner of Floor',
-    stats:[['Dance moves',5],['Sense of humor',2],['Patience',8],['Cooking',6],['Stress resistance',8]],
-    perks:[['Special ability','Builds IKEA furniture without opening the manual.'],['Weakness',"Says “one more game” and means four."],['Signature item','Vettig brilleke.']] },
+/* ================= LANGUAGE ================= */
+// Visitors get Dutch when their browser prefers Dutch, otherwise English. The NL | EN switch overrides
+// that and is remembered on this device.
+const pickLang = () => {
+  try { const saved = localStorage.getItem('lang'); if (saved === 'nl' || saved === 'en') return saved; } catch {}
+  for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])){
+    if (/^nl/i.test(l)) return 'nl';
+    if (/^en/i.test(l)) return 'en';
+  }
+  return 'en';
 };
+let LANG = pickLang();
+const L = (en, nl) => ({ en, nl });                                            // one text in both languages
+const tx = v => (v && typeof v === 'object' && !Array.isArray(v) && 'en' in v) ? (v[LANG] ?? v.en) : v;
+
+/* ================= CONTENT: edit freely. Each line is L('English', 'Nederlands'). ================= */
+// Tip: avoid a straight apostrophe inside '...' (Floor's). Use ’ (Floor’s) or put the text in "...".
+const TRAITS = {
+  floor:{ name:'Floor', emote:'Ma Nieeels!', lvl:'Lvl 26',
+    cls: L('The Mastermind', 'Het Brein'),
+    sub: L('Main character · Co-op partner of Niels', 'Hoofdpersonage · Co-op partner van Niels'),
+    stats:[[L('Dance moves','Dansmoves'),8],[L('Planning','Planning'),10],[L('Patience','Geduld'),6],[L('Cooking','Koken'),7],[L('Punctuality','Stiptheid'),9]],
+    perks:[[L('Special ability','Speciale gave'), L('Finds the best restaurant in any city within 30 seconds.','Vindt binnen 30 seconden het beste restaurant in eender welke stad.')],
+           [L('Weakness','Zwakte'), L('Scrolling endlessly on TikTok','Eindeloos scrollen op TikTok')],
+           [L('Signature item','Kenmerkend item'), L('Croissant pantoffelkes','Croissant pantoffelkes')]] },
+  niels:{ name:'Niels', emote:'Hallokes!', lvl:'Lvl 30',
+    cls: L('The Gamer', 'De Gamer'),
+    sub: L('Main character · Co-op partner of Floor', 'Hoofdpersonage · Co-op partner van Floor'),
+    stats:[[L('Dance moves','Dansmoves'),5],[L('Sense of humor','Gevoel voor humor'),2],[L('Patience','Geduld'),8],[L('Cooking','Koken'),6],[L('Stress resistance','Stressbestendigheid'),8]],
+    perks:[[L('Special ability','Speciale gave'), L('Builds IKEA furniture without opening the manual.','Bouwt IKEA-meubels zonder de handleiding open te slaan.')],
+           [L('Weakness','Zwakte'), L('Says “one more game” and means four.','Zegt “nog één spelletje” en bedoelt er vier.')],
+           [L('Signature item','Kenmerkend item'), L('Vettig brilleke.','Vettig brilleke.')]] },
+};
+// Parts of the day. The first value must match the spreadsheet (Ceremony/Reception/Dinner/Party).
+const PARTS = [
+  ['Ceremony',  L('Ceremony','Ceremonie'),   L('The big yes','Het grote ja')],
+  ['Reception', L('Reception','Receptie'),   L('Bubbles and hugs','Bubbels en knuffels')],
+  ['Dinner',    L('Dinner','Diner'),         L('Seated, fancy','Aan tafel, chique')],
+  ['Party',     L('Party','Feest'),          L('Until the lights go on','Tot de lichten aangaan')],
+];
+const MAPS = '<a href="https://www.google.com/maps/search/?api=1&query=Outfort%2C%20Hoofdfrontweg%201%2C%202660%20Antwerpen" target="_blank" rel="noopener">';
+const OBJECTIVES = [   // [title, text, label on the right]
+  [L('Save the date','Noteer de datum'), L('Saturday 01/05/2027. Block the whole weekend, recovery day included.','Zaterdag 01/05/2027. Blokkeer het hele weekend, recuperatiedag inbegrepen.'), '01/05/2027'],
+  [L('Reach the venue','Bereik de locatie'), L(`Outfort, Hoofdfrontweg 1, 2660 Antwerpen. ${MAPS}Open in Google Maps</a>`, `Outfort, Hoofdfrontweg 1, 2660 Antwerpen. ${MAPS}Open in Google Maps</a>`), 'Outfort'],
+  [L('Equip outfit','Kies je outfit'), L('Festive, with shoes you can dance in. Bonus XP for terracotta or blush pink.','Feestelijk, met schoenen waarop je kan dansen. Bonus-XP voor terracotta of oudroze.'), ''],
+  [L('Park your vehicle','Parkeer je voertuig'), L('Parking is available at the venue. Designated drivers earn double XP.','Parkeren kan aan de locatie. BOB’s verdienen dubbele XP.'), L('On site','Ter plaatse')],
+  [L('Find a save point','Zoek een savepoint'), L('Hotels and B&Bs nearby, for when fries alone can’t get you home.','Hotels en B&B’s in de buurt, voor als frietjes je niet meer thuis krijgen.'), L('TBA','Volgt')],
+  [L('Bring loot (optional)','Buit meebrengen (optioneel)'), L('Your presence is the present. A contribution to the honeymoon fund is welcome; details later.','Jullie aanwezigheid is het mooiste cadeau. Een bijdrage aan de huwelijksreis is welkom; details volgen.'), L('TBA','Volgt')],
+  [L('Side quest: kids','Zijmissie: kinderen'), L('Your invite says who is included. Ask us before you ask the babysitter.','Op je uitnodiging staat wie er mee mag. Vraag het ons voor je de babysit belt.'), ''],
+];
+const PHASES = [
+  ['15:30', L('Arrival','Aankomst'), L('Player spawn point. Grab a drink, find your seat.','Spawnpunt voor spelers. Neem een drankje, zoek je plekje.')],
+  ['16:00', L('Ceremony','Ceremonie'), L('Tissues provided.','Zakdoekjes voorzien.')],
+  ['17:00', L('Reception & dinner','Receptie & diner'), L('Bubbles, hugs, group photos. Then dinner, with different choices.','Bubbels, knuffels, groepsfoto’s. Daarna diner, met verschillende keuzes.')],
+  ['21:00', L('Dance party','Dansfeest'), L('Your song request comes back to haunt you.','Je verzoeknummer komt je achtervolgen.')],
+  ['03:00', L('Credits roll','Aftiteling'), L('Taxi, bed, glass of water.','Taxi, bed, glas water.')],
+];
+const ACHIEVEMENTS = [   // [title, text, 1 = unlocked]
+  [L('Player 2 has joined','Speler 2 doet mee'), L('Met each other.','Elkaar leren kennen.'), 1],
+  [L('Co-op mode unlocked','Co-opmodus ontgrendeld'), L('Moved in together. Survived IKEA. Bought a teddy bear.','Samen gaan wonen. IKEA overleefd. Een teddybeer gekocht.'), 1],
+  [L('The question','De vraag'), L('Proposal. Said yes.','Aanzoek. Ja gezegd.'), 1],
+  [L('Venue secured','Locatie veiliggesteld'), L('Contract signed.','Contract getekend.'), 1],
+  [L('Invites sent','Uitnodigingen verstuurd'), L('Paper invites are in the post.','De papieren uitnodigingen zijn op de post.'), 1],
+  [L('Final boss','Eindbaas'), L('The wedding day itself.','De trouwdag zelf.'), 0],
+];
+const TIPS = [
+  L('Tip: The bar opens right after the vows.','Tip: de bar gaat open meteen na het jawoord.'),
+  L('Tip: Speeches longer than 5 minutes trigger the fries.','Tip: speeches van meer dan 5 minuten activeren de frietjes.'),
+  L('Tip: You can RSVP faster than Floor can make a spreadsheet.','Tip: je kan sneller antwoorden dan Floor een spreadsheet maakt.'),
+  L('Tip: Dance like nobody is filming. Everybody is filming.','Tip: dans alsof niemand filmt. Iedereen filmt.'),
+  L('Loading emotional speeches…','Emotionele speeches laden…'),
+  L('Tip: Hold Niels’s hand to restore 20 HP.','Tip: hou Niels’ hand vast voor +20 HP.'),
+];
+// "Decline" button jokes
+const GUILT = [
+  L('Are you sure? There will be fries.','Zeker weten? Er zijn frietjes.'),
+  L('Really? Floor just put down the champagne.','Echt? Floor zette net de champagne neer.'),
+  L('Niels paused his game for this.','Niels heeft hiervoor zijn game gepauzeerd.'),
+  L('Okay. We understand. We will miss you, honestly.','Oké. We begrijpen het. We gaan je missen, echt waar.'),
+];
+const DODGE = [L('Nice try.','Goed geprobeerd.'), L('Too slow!','Te traag!'), L('Okay, okay. You can click me now.','Oké, oké. Je mag nu klikken.')];
+
+/* ================= INTERFACE TEXT ================= */
+const UI = {
+  artErr: L("The illustration didn't load.", 'De illustratie kon niet laden.'),
+  tabInvite: L('Invite','Uitnodiging'), tabBrief: L('Brief','Info'), tabProgress: L('Progress','Voortgang'),
+  ariaInvite: L('Your invite','Je uitnodiging'), ariaBrief: L('Practical information','Praktische info'), ariaProgress: L('Wedding progress','Voortgang van de bruiloft'),
+  ariaLang: L('Language','Taal'), ariaStart: L('Press start','Druk op start'),
+  briefKicker: L('Mission briefing','Missiebriefing'), briefTitle: L('Operation: I do','Operatie: Ja, ik wil'),
+  briefIntro: L('Your objectives for the big day. Intel is still coming in; fields marked TBA unlock later.','Je doelen voor de grote dag. Er komt nog info binnen; velden met “Volgt” worden later ontgrendeld.'),
+  phasesKicker: L('Mission phases','Missiefases'),
+  progKicker: L('Campaign progress','Campagnevoortgang'), progTitle: L('Road to the altar','Weg naar het altaar'),
+  progSub: L('complete. Main quest still running.','voltooid. Hoofdmissie loopt nog.'),
+  unlocked: L('Unlocked','Ontgrendeld'), locked: L('Locked','Vergrendeld'),
+  love: L('Crazy in love (4/4)','Smoorverliefd (4/4)'), daysToGo: L('days to go','dagen te gaan'),
+  crewTitle: L('Guests who accepted / guests invited','Gasten die aanvaardden / uitgenodigde gasten'),
+  players: L('players','spelers'), confirmed: L('confirmed','bevestigd'),
+  notSignedIn: L('Not signed in','Niet aangemeld'), signInGuest: L('Sign in as guest','Aanmelden als gast'), signOut: L('Sign out','Afmelden'),
+  rating: L('<strong style="color:var(--ink)">Rated L for Love.</strong> Contains emotional speeches, mild dancing and excessive fries.',
+            '<strong style="color:var(--ink)">Rated L for Love.</strong> Bevat emotionele speeches, licht dansgeweld en overmatig veel frietjes.'),
+  whoTitle: L("Who's playing?",'Wie speelt er?'), host: L('Host','Gastheer'), hostF: L('Host','Gastvrouw'), guest: L('Guest','Gast'), thatsYou: L("That's you",'Dat ben jij'),
+  codeLabel: L('Invite code','Uitnodigingscode'), signIn: L('Sign in','Aanmelden'),
+  codeHint: L('The code is on your paper invite.','De code staat op je papieren uitnodiging.'), demoCodes: L(' Demo codes:',' Democodes:'), back: L('Back','Terug'),
+  production: L('A Floor &amp; Niels production&nbsp;·&nbsp;2027','Een Floor &amp; Niels productie&nbsp;·&nbsp;2027'),
+  loadingFloor: L('Loading the dance floor…','Dansvloer laden…'),
+  tipHover: L('Tip: hover a character to inspect them.','Tip: ga met je muis over een personage om het te bekijken.'),
+  pressKey: L('Press any key','Druk op een toets'), tapStart: L('Tap to start','Tik om te starten'),
+  achUnlocked: L('Achievement unlocked','Prestatie ontgrendeld'), hasSignedIn: L('has signed in','is aangemeld'),
+  cls: L('Class','Klasse'),
+  at: L('at','om'),
+  fromUs: L('A message from Floor &amp; Niels','Een berichtje van Floor &amp; Niels'),
+  notOnInvite: L('Not on your invite','Niet op je uitnodiging'),
+  coming: L('Coming','Komt'), yesAccepted: L('Yes, quest accepted','Ja, missie aanvaard'), noSadly: L('No, sadly not','Nee, helaas niet'),
+  playersLbl: L('Players','Spelers'), diet: L('Diet / allergies','Dieet / allergieën'), soundtrack: L('Soundtrack','Soundtrack'), memory: L('Best memory','Mooiste herinnering'),
+  locked1: L('Invite locked','Uitnodiging vergrendeld'), locked2: L('Sign in to see your invite','Meld je aan om je uitnodiging te zien'),
+  locked3: L("Your personal invite code is printed on your paper invite. Sign in as a guest to see which parts of the day you're invited to, and to RSVP.",
+             'Je persoonlijke code staat op je papieren uitnodiging. Meld je aan als gast om te zien voor welke delen van de dag je uitgenodigd bent, en om te antwoorden.'),
+  rsvpSaved: L('RSVP saved','Antwoord opgeslagen'), answerUpdated: L('Answer updated','Antwoord aangepast'),
+  questAccepted: L('Quest accepted','Missie aanvaard'), questDeclined: L('Quest declined','Missie afgewezen'),
+  seeYou: L(n => `See you on the dance floor, ${n}.`, n => `Tot op de dansvloer, ${n}.`),
+  djWarned: L(s => ` The DJ has been warned about “${s}”.`, s => ` De DJ is gewaarschuwd voor “${s}”.`),
+  raiseGlass: L(n => `We'll raise a glass to you, ${n}. And save you some fries. Probably.`, n => `We heffen het glas op jou, ${n}. En we houden wat frietjes voor je opzij. Waarschijnlijk.`),
+  savedNote: L('Saved. Plans changed later? Sign in again and change your answer; we always use your latest one.','Opgeslagen. Plannen veranderd? Meld je opnieuw aan en pas je antwoord aan; we gebruiken altijd je laatste antwoord.'),
+  demoNotSaved: L('Demo guest: this answer is not saved.','Demogast: dit antwoord wordt niet opgeslagen.'),
+  demoNotSavedForm: L('Demo guest: answers are not saved.','Demogast: antwoorden worden niet opgeslagen.'),
+  changeMy: L('Change my answer','Mijn antwoord aanpassen'),
+  already: L("You already RSVP'd",'Je hebt al geantwoord'), welcomeBack: L(n => `Welcome back, ${n}`, n => `Welkom terug, ${n}`),
+  received: L(w => `We received your answer${w ? ` on ${w}` : ''}. This is what you sent us:`, w => `We ontvingen je antwoord${w ? ` op ${w}` : ''}. Dit heb je ons gestuurd:`),
+  deadline: L('Plans changed? No problem. You can change your answer as often as you like before <strong>XX April</strong>; we always use your latest one.',
+              'Plannen veranderd? Geen probleem. Je kan je antwoord zo vaak aanpassen als je wil tot <strong>XX april</strong>; we gebruiken altijd je laatste antwoord.'),
+  inviteKicker: L('Invite','Uitnodiging'), changeYour: L('Change your answer','Pas je antwoord aan'),
+  youreInvited: L(n => `${n}, you're invited`, n => `${n}, je bent uitgenodigd`),
+  changingNotice: L(w => `You're changing the answer you sent${w ? ` on ${w}` : ''}. Nothing changes until you save.`, w => `Je past het antwoord aan dat je${w ? ` op ${w}` : ''} stuurde. Er verandert niets tot je opslaat.`),
+  keepOld: L('Keep my old answer','Mijn oude antwoord houden'),
+  mainQuest: L(r => `Main quest: attend the wedding of Floor and Niels. Your role: <strong>${r}</strong>.`, r => `Hoofdmissie: de bruiloft van Floor en Niels bijwonen. Jouw rol: <strong>${r}</strong>.`),
+  areYouComing: L('Are you coming?','Kom je?'), accept: L('Accept quest','Missie aanvaarden'), decline: L('Decline quest','Missie weigeren'),
+  dietPh: L('Vegetarian, no nuts…','Vegetarisch, geen noten…'),
+  addSoundtrack: L('Add to the soundtrack','Voeg toe aan de soundtrack'), songPh: L('The song that gets you dancing','Het nummer waarop jij de dansvloer op gaat'),
+  memoryLbl: L('Best memory / most nostalgic moment with us','Mooiste herinnering / meest nostalgische moment met ons'),
+  memoryPh: L('That one holiday, the night it all went wrong (but right)…','Die ene vakantie, die avond waarop alles misliep (maar toch goed)…'),
+  saveNew: L('Save my new answer','Nieuw antwoord opslaan'), sendRsvp: L('Send RSVP','Antwoord versturen'), saving: L('Saving…','Opslaan…'),
+  goesStraight: L('Your answer goes straight to Floor and Niels.','Je antwoord gaat rechtstreeks naar Floor en Niels.'),
+  excellent: L('Excellent choice. +100 XP.','Uitstekende keuze. +100 XP.'),
+  pickFirst: L('Pick an answer first. (Hint: the left one.)','Kies eerst een antwoord. (Hint: het linkse.)'),
+  notSaved: L("Your answer wasn't saved: the RSVP server didn't respond. Check your connection and try again.",'Je antwoord is niet opgeslagen: de server reageerde niet. Controleer je verbinding en probeer opnieuw.'),
+  achUpdated: L('Answer updated','Antwoord aangepast'), achConfirmed: L('Confirmed wedding guest','Bevestigde trouwgast'), achHonest: L('Honest answer','Eerlijk antwoord'),
+  achWelcome: L('Welcome back','Welkom terug'), achP34: L('Players 3 and 4 have joined','Spelers 3 en 4 doen mee'), achP3: L('Player 3 has joined','Speler 3 doet mee'),
+  typeCode: L('Type your invite code first.','Typ eerst je uitnodigingscode.'), connecting: L('Connecting to server…','Verbinden met de server…'),
+  codeNotFound: L(c => `Code ${c} not found. Check your paper invite; the code is on the RSVP side.`, c => `Code ${c} niet gevonden. Kijk op je papieren uitnodiging; de code staat op de antwoordkant.`),
+  noServer: L("Can't reach the RSVP server right now. Check your connection and try again.",'De server is nu niet bereikbaar. Controleer je verbinding en probeer opnieuw.'),
+  guestFallback: L('Guest','Gast'), roleFallback: L('Wedding guest','Trouwgast'),
+};
+const t = (k, ...a) => { const v = tx(UI[k]); return typeof v === 'function' ? v(...a) : v; };
+
 // Demo guests only work on your own computer (localhost) or with ?demo in the address; never on the live site.
 const DEMO = ['localhost','127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('demo');
 const GUESTS = {
@@ -404,24 +558,14 @@ const GUESTS = {
     prev:{ attending:'yes', people:1, diet:'No onions, please', song:'Dancing Queen – ABBA', advice:'Teaching you both to make apple pie. Flour everywhere.', updated:'2026-12-01T18:30:00Z' } },
   'FN-LNB':{ name:'Lotte & Bram', n:2, parts:['Ceremony','Reception','Party'], role:'Responsible for one embarrassing toast' },
 };
-const PARTS = [['Ceremony','The big yes'],['Reception','Bubbles and hugs'],['Dinner','Seated, fancy'],['Party','Until the lights go on']];
-const OBJECTIVES = [
-  ['Save the date','Saturday 01/05/2027. Block the whole weekend, recovery day included.','01/05/2027'],
-  ['Reach the venue','Outfort, Hoofdfrontweg 1, 2660 Antwerpen. <a href="https://www.google.com/maps/search/?api=1&query=Outfort%2C%20Hoofdfrontweg%201%2C%202660%20Antwerpen" target="_blank" rel="noopener">Open in Google Maps</a>','Outfort'],
-  ['Equip outfit','Festive, with shoes you can dance in. Bonus XP for dusty blue or copper.',''],
-  ['Park your vehicle','Parking is available at the venue. Designated drivers earn double XP.','On site'],
-  ['Find a save point','Hotels and B&Bs nearby, for when fries alone can’t get you home.','TBA'],
-  ['Bring loot (optional)','Your presence is the present. A contribution to the honeymoon fund is welcome; details later.','TBA'],
-  ['Side quest: kids','Your invite says who is included. Ask us before you ask the babysitter.',''],
-];
-const PHASES = [['15:30','Arrival','Player spawn point. Grab a drink, find your seat.'],['16:00','Ceremony','Tissues provided.'],['17:00','Reception & dinner','Bubbles, hugs, group photos. Then dinner, with different choices.'],['21:00','Dance party','Your song request comes back to haunt you.'],['03:00','Credits roll','Taxi, bed, glass of water.']];
-const ACHIEVEMENTS = [['Player 2 has joined','Met each other.',1],['Co-op mode unlocked','Moved in together. Survived IKEA. Bought a teddy bear.',1],['The question','Proposal. Said yes.',1],['Venue secured','Contract signed.',1],['Invites sent','Paper invites are in the post.',1],['Final boss','The wedding day itself.',0]];
-const TIPS = ['Tip: The bar opens right after the vows.','Tip: Speeches longer than 5 minutes trigger the fries.','Tip: You can RSVP faster than Floor can make a spreadsheet.','Tip: Dance like nobody is filming. Everybody is filming.','Loading emotional speeches…','Tip: Hold Niels’s hand to restore 20 HP.'];
 
 /* ================= STATIC PANELS ================= */
-$('#objectives').innerHTML = OBJECTIVES.map(([t,d,c]) => `<li><span class="box"></span><div><b>${t}</b><p>${d}</p></div>${c ? `<span class="chip">${c}</span>` : '<span></span>'}</li>`).join('');
-$('#phases').innerHTML = PHASES.map(([t,b,p]) => `<div class="phase"><time>${t}</time><div><b>${b}</b><p>${p}</p></div></div>`).join('');
-$('#achList').innerHTML = ACHIEVEMENTS.map(([t,d,ok]) => `<li><span class="box ${ok?'done':''}"></span><div><b>${t}</b><p>${d}</p></div><span class="chip" style="${ok?'':'opacity:.5'}">${ok?'Unlocked':'Locked'}</span></li>`).join('');
+function renderStatic(){
+  $('#objectives').innerHTML = OBJECTIVES.map(([ti,d,c]) => `<li><span class="box"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div>${tx(c) ? `<span class="chip">${tx(c)}</span>` : '<span></span>'}</li>`).join('');
+  $('#phases').innerHTML = PHASES.map(([ti,b,p]) => `<div class="phase"><time>${ti}</time><div><b>${tx(b)}</b><p>${tx(p)}</p></div></div>`).join('');
+  $('#achList').innerHTML = ACHIEVEMENTS.map(([ti,d,ok]) => `<li><span class="box ${ok?'done':''}"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div><span class="chip" style="${ok?'':'opacity:.5'}">${ok ? t('unlocked') : t('locked')}</span></li>`).join('');
+}
+renderStatic();
 const done = ACHIEVEMENTS.filter(a => a[2]).length, pct = Math.round(done/ACHIEVEMENTS.length*100);
 
 const wedding = new Date(2027, 4, 1, 16, 0);   // ceremony 01/05/2027 16:00 (months count from 0, so 4 = May)
@@ -451,13 +595,13 @@ function fxTick(){
 let achT, toastT;
 function achievement(title){
   const a = $('#ach');
-  a.innerHTML = `<span class="trophy"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#2A1712" d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V6h3zm-1 5a2 2 0 0 0 1 1.7V8zm12 0v1.7A2 2 0 0 0 18 8z"/></svg></span><span><small>Achievement unlocked</small><b>${esc(title)}</b></span>`;
+  a.innerHTML = `<span class="trophy"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#2A1712" d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V6h3zm-1 5a2 2 0 0 0 1 1.7V8zm12 0v1.7A2 2 0 0 0 18 8z"/></svg></span><span><small>${t('achUnlocked')}</small><b>${esc(title)}</b></span>`;
   a.classList.remove('hide'); clearTimeout(achT); achT = setTimeout(() => a.classList.add('hide'), 3200);
 }
 function toast(name){
-  const t = $('#toast');
-  t.innerHTML = `<span class="av">${esc(name[0])}</span><span><b style="font:800 17px/1.1 var(--f-game);text-transform:uppercase">${esc(name)}</b><br><small style="color:var(--mute)">has signed in</small></span>`;
-  t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), 2800);
+  const el = $('#toast');
+  el.innerHTML = `<span class="av">${esc(name[0])}</span><span><b style="font:800 17px/1.1 var(--f-game);text-transform:uppercase">${esc(name)}</b><br><small style="color:var(--mute)">${t('hasSignedIn')}</small></span>`;
+  el.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hide'), 2800);
 }
 
 /* ================= 2D STAGE: the illustration, cut into two characters ================= */
@@ -708,16 +852,19 @@ function setFocus(who, src){
   const tr = $('#traits');
   if (!who){ tr.classList.add('hide'); retarget(false); return; }
   emote(who);
-  const d = TRAITS[who];
   tr.className = (who === ART.left ? 'r' : 'l') + ' anim';
-  tr.innerHTML = `
-    <div><div class="cls"><h2>${d.name}</h2><span class="lvl">${d.lvl}</span></div>
-    <div class="kicker" style="font:800 15px/1.2 var(--f-game);letter-spacing:.08em;color:var(--copper);text-transform:uppercase;margin-top:4px">Class: ${d.cls}</div>
-    <p class="sub">${d.sub}</p></div>
-    <div class="stats">${d.stats.map(([n,v],si) => `<div class="stat"><span>${n}</span><span class="pips">${Array.from({length:10},(_,i) => `<i class="${i<v?'on':''}" style="animation-delay:${(si*10+i)*18}ms"></i>`).join('')}</span></div>`).join('')}</div>
-    <div class="perks">${d.perks.map(([b,s]) => `<div class="perk"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
-`;
+  tr.innerHTML = traitsHTML(who);
   retarget(false);
+}
+function traitsHTML(who){
+  const d = TRAITS[who];
+  return `
+    <div><div class="cls"><h2>${d.name}</h2><span class="lvl">${tx(d.lvl)}</span></div>
+    <div class="kicker" style="font:800 15px/1.2 var(--f-game);letter-spacing:.08em;color:var(--copper);text-transform:uppercase;margin-top:4px">${t('cls')}: ${tx(d.cls)}</div>
+    <p class="sub">${tx(d.sub)}</p></div>
+    <div class="stats">${d.stats.map(([n,v],si) => `<div class="stat"><span>${tx(n)}</span><span class="pips">${Array.from({length:10},(_,i) => `<i class="${i<v?'on':''}" style="animation-delay:${(si*10+i)*18}ms"></i>`).join('')}</span></div>`).join('')}</div>
+    <div class="perks">${d.perks.map(([b,s]) => `<div class="perk"><b>${tx(b)}</b><span>${tx(s)}</span></div>`).join('')}</div>
+`;
 }
 for (const b of document.querySelectorAll('.name')){
   b.addEventListener('mouseenter', () => { cancelWant(); if (!touch) setFocus(b.dataset.who, 'hover'); });
@@ -745,69 +892,68 @@ document.querySelectorAll('#tabs .t').forEach(b => b.addEventListener('click', (
 // European date format everywhere: DD/MM/YYYY (time as HH:MM)
 const pad2 = n => String(n).padStart(2, '0');
 const fmtDate = d => `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`;
-const fmtWhen = v => { const d = new Date(v); return isNaN(d) ? '' : `${fmtDate(d)} at ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const fmtWhen = v => { const d = new Date(v); return isNaN(d) ? '' : `${fmtDate(d)} ${t('at')} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 // Only shown when you wrote a message for this guest in the spreadsheet's compliment column.
 function complimentHTML(g){
   const c = String(g.compliment || '').trim();
-  return c ? `<div class="compliment"><div class="kicker">A message from Floor &amp; Niels</div><p>${esc(c)}</p></div>` : '';
+  return c ? `<div class="compliment"><div class="kicker">${t('fromUs')}</div><p>${esc(c)}</p></div>` : '';
 }
-const partsHTML = g => `<div class="parts">${PARTS.map(([n,d]) => { const on = g.parts.includes(n); return `<div class="part ${on?'on':'off'}"><b>${n}</b><small>${on ? d : 'Not on your invite'}</small></div>`; }).join('')}</div>`;
+const partsHTML = g => `<div class="parts">${PARTS.map(([id,n,d]) => { const on = g.parts.includes(id); return `<div class="part ${on?'on':'off'}"><b>${tx(n)}</b><small>${on ? tx(d) : t('notOnInvite')}</small></div>`; }).join('')}</div>`;
 function summaryHTML(r){
-  const rows = [['Coming', r.attending === 'yes' ? 'Yes, quest accepted' : 'No, sadly not']];
-  if (r.attending === 'yes') rows.push(['Players', r.people]);
-  if (r.diet) rows.push(['Diet / allergies', r.diet]);
-  if (r.song) rows.push(['Soundtrack', r.song]);
-  if (r.advice) rows.push(['Best memory', r.advice]);   // stored in the sheet's 'advice' column
+  const rows = [[t('coming'), r.attending === 'yes' ? t('yesAccepted') : t('noSadly')]];
+  if (r.attending === 'yes') rows.push([t('playersLbl'), r.people]);
+  if (r.diet) rows.push([t('diet'), r.diet]);
+  if (r.song) rows.push([t('soundtrack'), r.song]);
+  if (r.advice) rows.push([t('memory'), r.advice]);   // stored in the sheet's 'advice' column
   return `<dl class="sum">${rows.map(([k,v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 }
 function renderInvite(){
   const p = $('#p-invite'), g = state.guest;
   if (!g){
-    p.innerHTML = `<div><div class="kicker">Invite locked</div><h2>Sign in to see your invite</h2></div>
-      <p>Your personal invite code is printed on your paper invite. Sign in as a guest to see which parts of the day you're invited to, and to RSVP.</p>
-      <div><button class="btn" type="button" data-act="sign">Sign in as guest</button></div>`;
+    p.innerHTML = `<div><div class="kicker">${t('locked1')}</div><h2>${t('locked2')}</h2></div>
+      <p>${t('locked3')}</p>
+      <div><button class="btn" type="button" data-act="sign">${t('signInGuest')}</button></div>`;
     return;
   }
   const head = complimentHTML(g);
   if (g.prev && !g.editing){
     const r = g.prev, yes = r.attending === 'yes', when = fmtWhen(r.updated);
     p.innerHTML = g.justSent ? `${head}
-      <div><div class="kicker">RSVP saved</div><h2>${g.changed ? 'Answer updated' : yes ? 'Quest accepted' : 'Quest declined'}</h2></div>
-      <p>${yes ? `See you on the dance floor, ${esc(g.name)}.${r.song ? ` The DJ has been warned about “${esc(r.song)}”.` : ''}` : `We'll raise a glass to you, ${esc(g.name)}. And save you some fries. Probably.`}</p>
+      <div><div class="kicker">${t('rsvpSaved')}</div><h2>${g.changed ? t('answerUpdated') : yes ? t('questAccepted') : t('questDeclined')}</h2></div>
+      <p>${yes ? t('seeYou', esc(g.name)) + (r.song ? t('djWarned', esc(r.song)) : '') : t('raiseGlass', esc(g.name))}</p>
       ${summaryHTML(r)}
-      <p class="note">${g.live ? 'Saved. Plans changed later? Sign in again and change your answer; we always use your latest one.' : 'Demo guest: this answer is not saved.'}</p>
-      <div><button class="btn alt" type="button" data-act="edit">Change my answer</button></div>`
+      <p class="note">${g.live ? t('savedNote') : t('demoNotSaved')}</p>
+      <div><button class="btn alt" type="button" data-act="edit">${t('changeMy')}</button></div>`
     : `${head}
-      <div class="done-badge"><span class="tick" aria-hidden="true">✓</span><div><div class="kicker">You already RSVP'd</div><h2>Welcome back, ${esc(g.name)}</h2></div></div>
-      <p>We received your answer${when ? ` on ${esc(when)}` : ''}. This is what you sent us:</p>
+      <div class="done-badge"><span class="tick" aria-hidden="true">✓</span><div><div class="kicker">${t('already')}</div><h2>${t('welcomeBack', esc(g.name))}</h2></div></div>
+      <p>${t('received', esc(when))}</p>
       ${summaryHTML(r)}
-      <p>Plans changed? No problem. You can change your answer as often as you like before <strong>XX April</strong>; we always use your latest one.</p>
-      <div class="row-btns"><button class="btn" type="button" data-act="edit">Change my answer</button></div>
+      <p>${t('deadline')}</p>
+      <div class="row-btns"><button class="btn" type="button" data-act="edit">${t('changeMy')}</button></div>
       ${partsHTML(g)}`;
     return;
   }
   const r = g.prev;
   p.innerHTML = `${head}
-    <div><div class="kicker">Invite · ${esc(g.code)}</div><h2>${r ? 'Change your answer' : `${esc(g.name)}, you're invited`}</h2></div>
-    ${r ? `<div class="notice"><span>You're changing the answer you sent${fmtWhen(r.updated) ? ' on ' + esc(fmtWhen(r.updated)) : ''}. Nothing changes until you save.</span><button class="btn alt" type="button" data-act="cancel">Keep my old answer</button></div>` : ''}
-    <p>Main quest: attend the wedding of Floor and Niels. Your role: <strong>${esc(g.role)}</strong>.</p>
+    <div><div class="kicker">${t('inviteKicker')} · ${esc(g.code)}</div><h2>${r ? t('changeYour') : t('youreInvited', esc(g.name))}</h2></div>
+    ${r ? `<div class="notice"><span>${t('changingNotice', esc(fmtWhen(r.updated)))}</span><button class="btn alt" type="button" data-act="cancel">${t('keepOld')}</button></div>` : ''}
+    <p>${t('mainQuest', esc(g.role || t('roleFallback')))}</p>
     ${partsHTML(g)}
     <form id="rsvp" novalidate style="display:grid;gap:16px">
-      <div class="field"><label>Are you coming?</label>
-        <div class="choice"><button type="button" class="btn alt" id="yes" aria-pressed="false">Accept quest</button><button type="button" class="btn alt" id="no" aria-pressed="false">Decline quest</button></div>
+      <div class="field"><label>${t('areYouComing')}</label>
+        <div class="choice"><button type="button" class="btn alt" id="yes" aria-pressed="false">${t('accept')}</button><button type="button" class="btn alt" id="no" aria-pressed="false">${t('decline')}</button></div>
         <p class="guilt" id="guilt" aria-live="polite"></p></div>
       <div class="two">
-        <div class="field"><label for="r-n">Players</label><select id="r-n">${Array.from({length:g.n},(_,i) => `<option value="${i+1}" ${i+1===g.n?'selected':''}>${i+1}</option>`).join('')}</select></div>
-        <div class="field"><label for="r-diet">Diet / allergies</label><input id="r-diet" placeholder="Vegetarian, no nuts…"></div>
+        <div class="field"><label for="r-n">${t('playersLbl')}</label><select id="r-n">${Array.from({length:g.n},(_,i) => `<option value="${i+1}" ${i+1===g.n?'selected':''}>${i+1}</option>`).join('')}</select></div>
+        <div class="field"><label for="r-diet">${t('diet')}</label><input id="r-diet" placeholder="${t('dietPh')}"></div>
       </div>
-      <div class="field"><label for="r-song">Add to the soundtrack</label><input id="r-song" placeholder="The song that gets you dancing"></div>
-      <div class="field"><label for="r-adv">Best memory / most nostalgic moment with us</label><textarea id="r-adv" placeholder="That one holiday, the night it all went wrong (but right)…"></textarea></div>
-      <div><button class="btn" type="submit" id="sendRsvp">${r ? 'Save my new answer' : 'Send RSVP'}</button></div>
-      <p class="note">${g.live ? 'Your answer goes straight to Floor and Niels.' : 'Demo guest: answers are not saved.'}</p>
+      <div class="field"><label for="r-song">${t('addSoundtrack')}</label><input id="r-song" placeholder="${t('songPh')}"></div>
+      <div class="field"><label for="r-adv">${t('memoryLbl')}</label><textarea id="r-adv" placeholder="${t('memoryPh')}"></textarea></div>
+      <div><button class="btn" type="submit" id="sendRsvp">${r ? t('saveNew') : t('sendRsvp')}</button></div>
+      <p class="note">${g.live ? t('goesStraight') : t('demoNotSavedForm')}</p>
     </form>`;
   wireRsvp(r);
 }
-const GUILT = ['Are you sure? There will be fries.','Really? Floor just put down the champagne.','Niels paused his game for this.','Okay. We understand. We will miss you, honestly.'];
 function wireRsvp(prev){
   const yes = $('#yes'), no = $('#no'), guilt = $('#guilt');
   let tries = 0, dodges = 0; state.answer = null;
@@ -818,10 +964,9 @@ function wireRsvp(prev){
     if (prev.people && $(`#r-n option[value="${Number(prev.people)}"]`)) $('#r-n').value = String(Number(prev.people));
     $('#r-diet').value = prev.diet || ''; $('#r-song').value = prev.song || ''; $('#r-adv').value = prev.advice || '';
   }
-  yes.addEventListener('click', () => { choose('yes'); guilt.textContent = 'Excellent choice. +100 XP.'; yes.style.transform = ''; no.style.transform = ''; dx = 0; burst(50); });
+  yes.addEventListener('click', () => { choose('yes'); guilt.textContent = t('excellent'); yes.style.transform = ''; no.style.transform = ''; dx = 0; burst(50); });
   // The joke: "Decline" slides away from the mouse a few times. It only moves sideways within the free
   // space of its own row, so it never lands on top of "Accept" or outside the panel.
-  const DODGE = ['Nice try.', 'Too slow!', 'Okay, okay. You can click me now.'];
   let dx = 0;
   no.addEventListener('pointerenter', e => {
     if (e.pointerType !== 'mouse' || reduce || dodges >= 3 || state.answer === 'no') return;
@@ -829,35 +974,35 @@ function wireRsvp(prev){
     if (room < 60) return;                                                          // narrow screen: no dodging
     dx = dx > room/2 ? Math.round(Math.random()*room*.2) : Math.round(room*(.6 + Math.random()*.4));
     no.style.transform = `translateX(${dx}px)`;
-    guilt.textContent = DODGE[dodges++];
+    guilt.textContent = tx(DODGE[dodges++]);
   });
   no.addEventListener('click', () => {
-    if (tries < GUILT.length-1){ guilt.textContent = GUILT[tries++]; yes.style.transform = `scale(${1+tries*.1})`; no.style.transform = `translateX(${dx + Math.round(yes.offsetWidth*tries*.1)}px)`; return; }
-    guilt.textContent = GUILT[GUILT.length-1]; yes.style.transform = ''; no.style.transform = ''; dx = 0; choose('no');
+    if (tries < GUILT.length-1){ guilt.textContent = tx(GUILT[tries++]); yes.style.transform = `scale(${1+tries*.1})`; no.style.transform = `translateX(${dx + Math.round(yes.offsetWidth*tries*.1)}px)`; return; }
+    guilt.textContent = tx(GUILT[GUILT.length-1]); yes.style.transform = ''; no.style.transform = ''; dx = 0; choose('no');
   });
   $('#rsvp').addEventListener('submit', async e => {
     e.preventDefault();
-    if (!state.answer){ guilt.textContent = 'Pick an answer first. (Hint: the left one.)'; return; }
+    if (!state.answer){ guilt.textContent = t('pickFirst'); return; }
     const g = state.guest, btn = $('#sendRsvp');
     if (btn.disabled) return;
     const answer = { attending:state.answer, people:state.answer === 'yes' ? Number($('#r-n').value) || 1 : 0,
       diet:$('#r-diet').value.trim(), song:$('#r-song').value.trim(), advice:$('#r-adv').value.trim() };
     if (g.live){
-      btn.disabled = true; btn.textContent = 'Saving…';
+      btn.disabled = true; btn.textContent = t('saving');
       try {
         const res = await api('POST', Object.assign({ code:g.code }, answer));
         if (!res.ok) throw new Error(res.error || 'not saved');
       } catch (err) {
-        btn.disabled = false; btn.textContent = prev ? 'Save my new answer' : 'Send RSVP';
-        guilt.textContent = "Your answer wasn't saved: the RSVP server didn't respond. Check your connection and try again.";
+        btn.disabled = false; btn.textContent = prev ? t('saveNew') : t('sendRsvp');
+        guilt.textContent = t('notSaved');
         return;
       }
     }
     if (g.live) loadCrew();
     g.changed = !!prev; g.prev = Object.assign(answer, { updated:new Date().toISOString() }); g.editing = false; g.justSent = true;
-    if (g.changed) achievement('Answer updated');
-    else if (answer.attending === 'yes'){ achievement('Confirmed wedding guest'); }
-    else achievement('Honest answer');
+    if (g.changed) achievement(t('achUpdated'));
+    else if (answer.attending === 'yes'){ achievement(t('achConfirmed')); }
+    else achievement(t('achHonest'));
     if (answer.attending === 'yes'){ burst(170); cheer(); }
     renderInvite();
     $('#p-invite').scrollTop = 0;
@@ -903,21 +1048,21 @@ let signingIn = false;
 async function signIn(raw){
   let code = raw.trim().toUpperCase().replace(/\s+/g,''); const err = $('#err');
   if (/^[A-Z0-9]{6}$/.test(code)) code = 'FN-' + code;
-  if (!code){ err.textContent = 'Type your invite code first.'; return; }
+  if (!code){ err.textContent = t('typeCode'); return; }
   if (signingIn) return;
   let g = DEMO ? GUESTS[code] : null;
   if (!g){
-    signingIn = true; err.textContent = 'Connecting to server…';
+    signingIn = true; err.textContent = t('connecting');
     try {
       const res = await api('GET', { code });
-      if (!res.ok){ err.textContent = `Code ${code} not found. Check your paper invite; the code is on the RSVP side.`; return; }
+      if (!res.ok){ err.textContent = t('codeNotFound', code); return; }
       const x = res.guest;
       const p = res.rsvp;
-      g = { name:String(x.names || 'Guest'), n:Math.max(1, Number(x.max) || 1), parts:Array.isArray(x.parts) ? x.parts : [], role:String(x.role || 'Wedding guest'),
+      g = { name:String(x.names || t('guestFallback')), n:Math.max(1, Number(x.max) || 1), parts:Array.isArray(x.parts) ? x.parts : [], role:String(x.role || ''),
             compliment:String(x.compliment || '').trim(), live:true,
             prev: p ? { attending:p.attending === 'yes' ? 'yes' : 'no', people:Number(p.people) || 0, diet:String(p.diet || ''), song:String(p.song || ''), advice:String(p.advice || ''), updated:String(p.updated || '') } : null };
     } catch (e) {
-      err.textContent = "Can't reach the RSVP server right now. Check your connection and try again.";
+      err.textContent = t('noServer');
       return;
     } finally { signingIn = false; }
   }
@@ -925,14 +1070,14 @@ async function signIn(raw){
   state.guest = Object.assign({ code, editing:false, justSent:false }, g, g.prev ? { prev:Object.assign({}, g.prev) } : {});
   closeSignin();
   $('#player').textContent = g.name;
-  $('#signLbl').textContent = 'Sign out';
+  $('#signLbl').textContent = t('signOut');
   toast(g.name);
   addGuests(g);
   setTab('invite');   // straight to the invite: no character hover in between
-  setTimeout(() => { achievement(g.prev ? 'Welcome back' : g.n > 1 ? 'Players 3 and 4 have joined' : 'Player 3 has joined'); }, 900);
+  setTimeout(() => { achievement(g.prev ? t('achWelcome') : g.n > 1 ? t('achP34') : t('achP3')); }, 900);
 }
 function signOut(){
-  state.guest = null; $('#player').textContent = 'Not signed in'; $('#signLbl').textContent = 'Sign in as guest';
+  state.guest = null; $('#player').textContent = t('notSignedIn'); $('#signLbl').textContent = t('signInGuest');
   clearGuests();
   if (state.tab === 'invite') renderInvite();
   retarget(false);
@@ -958,17 +1103,47 @@ addEventListener('keydown', e => {
   else if (state.tab === 'duo' && e.key === 'ArrowRight') setFocus(state.focus === 'niels' ? null : 'floor');
 });
 
+/* ================= LANGUAGE SWITCH ================= */
+function bootDone(){ $('#tip').textContent = touch ? '' : t('tipHover'); $('#press').textContent = touch ? t('tapStart') : t('pressKey'); }
+function applyLang(lang, save){
+  LANG = lang;
+  if (save){ try { localStorage.setItem('lang', lang); } catch {} }
+  document.documentElement.lang = lang;
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', t(el.dataset.i18nTitle)));
+  renderStatic();
+  if (ready) bootDone();
+  $('#player').textContent = state.guest ? state.guest.name : t('notSignedIn');
+  $('#signLbl').textContent = state.guest ? t('signOut') : t('signInGuest');
+  if (state.focus) $('#traits').innerHTML = traitsHTML(state.focus);
+  if (state.tab === 'invite'){
+    // keep whatever was already typed in the RSVP form
+    const f = $('#rsvp'), draft = f && { answer:state.answer, n:$('#r-n').value, diet:$('#r-diet').value, song:$('#r-song').value, adv:$('#r-adv').value };
+    const scroll = $('#p-invite').scrollTop;
+    renderInvite();
+    if (draft && $('#rsvp')){
+      $('#r-n').value = draft.n; $('#r-diet').value = draft.diet; $('#r-song').value = draft.song; $('#r-adv').value = draft.adv;
+      state.answer = draft.answer;
+      $('#yes').setAttribute('aria-pressed', draft.answer === 'yes'); $('#no').setAttribute('aria-pressed', draft.answer === 'no');
+    }
+    $('#p-invite').scrollTop = scroll;
+  }
+}
+document.querySelectorAll('#lang button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); applyLang(b.dataset.lang, true); }));
+
 /* ================= TITLE / BOOT ================= */
 let ready = false;
 function boot(){
   let ti = 0, p = 0;
-  const tipT = setInterval(() => { $('#tip').textContent = TIPS[ti++ % TIPS.length]; }, 1100);
+  const tipT = setInterval(() => { $('#tip').textContent = tx(TIPS[ti++ % TIPS.length]); }, 1100);
   const t0 = performance.now(), dur = reduce ? 10 : 2600;
   const step = now => {
     p = Math.min(1, (now - t0)/dur);
     $('#loadI').style.width = (p*100) + '%';
     if (p < 1) requestAnimationFrame(step);
-    else { ready = true; clearInterval(tipT); $('#load').classList.add('hide'); $('#tip').textContent = touch ? '' : 'Tip: hover a character to inspect them.'; $('#press').textContent = touch ? 'Tap to start' : 'Press any key'; $('#press').classList.remove('hide'); }
+    else { ready = true; clearInterval(tipT); $('#load').classList.add('hide'); bootDone(); $('#press').classList.remove('hide'); }
   };
   requestAnimationFrame(step);
 }
@@ -983,6 +1158,7 @@ function start(){
 }
 $('#title').addEventListener('click', start);
 
+applyLang(LANG, false);
 boot();
 }
 </script>

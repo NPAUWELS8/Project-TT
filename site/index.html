@@ -387,12 +387,12 @@ const state = { started:false, tab:'duo', focus:null, guest:null, answer:null };
 
 /* ================= DATA (placeholders) ================= */
 const TRAITS = {
-  floor:{ name:'Floor', emote:'♥ Hiii!', cls:'The Mastermind', lvl:'Lvl 99', sub:'Main character · Co-op partner of Niels',
+  floor:{ name:'Floor', emote:'Ma Nieeels!', cls:'The Mastermind', lvl:'Lvl 26', sub:'Main character · Co-op partner of Niels',
     stats:[['Dance moves',8],['Planning',10],['Patience',6],['Cooking',7],['Punctuality',9]],
-    perks:[['Special ability','Finds the best restaurant in any city within 30 seconds.'],['Weakness','Cannot walk past a dessert menu.'],['Signature item','The wedding binder (version 14).']] },
-  niels:{ name:'Niels', emote:'Pew pew', cls:'The Gamer', lvl:'Lvl 99', sub:'Main character · Co-op partner of Floor',
-    stats:[['Dance moves',5],['Planning',6],['Patience',8],['Cooking',6],['Punctuality',4]],
-    perks:[['Special ability','Builds IKEA furniture without opening the manual.'],['Weakness',"Says “one more game” and means four."],['Signature move','Finger guns. Always loaded.']] },
+    perks:[['Special ability','Finds the best restaurant in any city within 30 seconds.'],['Weakness','Scrolling endlesly on TikTok'],['Signature item','Croissant pantoffelkes']] },
+  niels:{ name:'Niels', emote:'Hallokes!', cls:'The Gamer', lvl:'Lvl 30', sub:'Main character · Co-op partner of Floor',
+    stats:[['Dance moves',5],['Sense of humor',2],['Patience',8],['Cooking',6],['Stress resistance',8]],
+    perks:[['Special ability','Builds IKEA furniture without opening the manual.'],['Weakness',"Says “one more game” and means four."],['Signature item','Vettig brilleke.']] },
 };
 // Demo guests only work on your own computer (localhost) or with ?demo in the address; never on the live site.
 const DEMO = ['localhost','127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('demo');
@@ -401,7 +401,7 @@ const GUESTS = {
     compliment:"Without you we'd never have met. Thanks for that legendary party.\nFirst round's on us." },
   'FN-OMA':{ name:'Oma Jeanne', n:1, parts:['Ceremony','Reception','Dinner','Party'], role:'Head judge of the wedding cake',
     compliment:'Your apple pie is still the best thing we have ever eaten. Bring some?',
-    prev:{ attending:'yes', people:1, diet:'No onions, please', song:'Dancing Queen – ABBA', advice:'Always share dessert.', updated:'2026-12-01T18:30:00Z' } },
+    prev:{ attending:'yes', people:1, diet:'No onions, please', song:'Dancing Queen – ABBA', advice:'Teaching you both to make apple pie. Flour everywhere.', updated:'2026-12-01T18:30:00Z' } },
   'FN-LNB':{ name:'Lotte & Bram', n:2, parts:['Ceremony','Reception','Party'], role:'Responsible for one embarrassing toast' },
 };
 const PARTS = [['Ceremony','The big yes'],['Reception','Bubbles and hugs'],['Dinner','Seated, fancy'],['Party','Until the lights go on']];
@@ -414,7 +414,7 @@ const OBJECTIVES = [
   ['Bring loot (optional)','Your presence is the present. A contribution to the honeymoon fund is welcome; details later.','TBA'],
   ['Side quest: kids','Your invite says who is included. Ask us before you ask the babysitter.',''],
 ];
-const PHASES = [['14:00','Ceremony','Tissues provided.'],['15:30','Reception','Bubbles, hugs, group photos.'],['18:30','Dinner','Seating plan version 14. Please don’t swap name cards.'],['21:00','Party','Your song request comes back to haunt you.'],['00:30','Midnight fries','We’re in Belgium. Not optional.'],['03:00','Credits roll','Taxi, bed, glass of water.']];
+const PHASES = [['15:30','Ceremony','Tissues provided.'],['16:30','Reception','Bubbles, hugs, group photos.'],['19:30','Dinner','Diferent choices.'],['22:00','Party','Your song request comes back to haunt you.'],['03:00','Credits roll','Taxi, bed, glass of water.']];
 const ACHIEVEMENTS = [['Player 2 has joined','Met each other.',1],['Co-op mode unlocked','Moved in together. Survived IKEA. Bought a teddy bear.',1],['The question','Proposal. Said yes.',1],['Venue secured','Contract signed.',1],['Invites sent','Paper invites are in the post.',1],['Final boss','The wedding day itself.',0]];
 const TIPS = ['Tip: The bar opens right after the vows.','Tip: Speeches longer than 5 minutes trigger the fries.','Tip: You can RSVP faster than Floor can make a spreadsheet.','Tip: Dance like nobody is filming. Everybody is filming.','Loading emotional speeches…','Tip: Hold Niels’s hand to restore 20 HP.'];
 
@@ -757,7 +757,7 @@ function summaryHTML(r){
   if (r.attending === 'yes') rows.push(['Players', r.people]);
   if (r.diet) rows.push(['Diet / allergies', r.diet]);
   if (r.song) rows.push(['Soundtrack', r.song]);
-  if (r.advice) rows.push(['Advice', r.advice]);
+  if (r.advice) rows.push(['Best memory', r.advice]);   // stored in the sheet's 'advice' column
   return `<dl class="sum">${rows.map(([k,v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 }
 function renderInvite(){
@@ -801,7 +801,7 @@ function renderInvite(){
         <div class="field"><label for="r-diet">Diet / allergies</label><input id="r-diet" placeholder="Vegetarian, no nuts…"></div>
       </div>
       <div class="field"><label for="r-song">Add to the soundtrack</label><input id="r-song" placeholder="The song that gets you dancing"></div>
-      <div class="field"><label for="r-adv">Advice for the main characters</label><textarea id="r-adv" placeholder="Never go to bed angry. Or hungry."></textarea></div>
+      <div class="field"><label for="r-adv">Best memory / most nostalgic moment with us</label><textarea id="r-adv" placeholder="That one holiday, the night it all went wrong (but right)…"></textarea></div>
       <div><button class="btn" type="submit" id="sendRsvp">${r ? 'Save my new answer' : 'Send RSVP'}</button></div>
       <p class="note">${g.live ? 'Your answer goes straight to Floor and Niels.' : 'Demo guest: answers are not saved.'}</p>
     </form>`;

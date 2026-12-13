@@ -142,7 +142,7 @@ function notify(entry, before) {
     const line = r => `${r.attending === 'yes' ? 'Coming' : 'Not coming'}${r.attending === 'yes' ? ' with ' + r.people : ''}` +
       `${r.diet ? ' · diet: ' + r.diet : ''}${r.song ? ' · song: ' + r.song : ''}`;
     const subject = `RSVP ${before ? 'changed' : 'received'}: ${entry.names}`;
-    const body = (before ? `Before: ${line(before)}\nNow:    ` : '') + line(entry) + (entry.advice ? `\n\nAdvice: ${entry.advice}` : '');
+    const body = (before ? `Before: ${line(before)}\nNow:    ` : '') + line(entry) + (entry.advice ? `\n\nBest memory: ${entry.advice}` : '');
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, body);
   } catch (err) {
     console.warn('RSVP email not sent: ' + err);   // never let an email problem block the RSVP

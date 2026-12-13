@@ -24,7 +24,7 @@ Open http://localhost:5173. Demo guests (`FN-TOM`, `FN-OMA`, `FN-LNB`) only work
 
 1. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Push to `main`. The **Actions** tab shows the deploy; after a minute the site is at
-   **https://npauwels8.github.io/Project-TT/**
+   **https://trouw-fn.com/**
 3. Every later push that changes `site/` redeploys automatically.
 
 ## RSVP back end (Google Sheet + Apps Script)

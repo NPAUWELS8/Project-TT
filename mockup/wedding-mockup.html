@@ -1,0 +1,543 @@
+<title>Floor en Niels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap">
+<style>
+/* Layout: one narrow "opened card" column; sections alternate the invite's paper colours, joined by the invite's wavy die-cut edge. Single light look, matching the printed card. */
+:root{
+  color-scheme: light;
+  --blue:#CBD6E2; --blue-deep:#A9B8CA; --peach:#E4C7A8; --sand:#F6EEE6; --paper:#FFFDFA;
+  --slate:#3B4559; --slate-soft:#5D687D; --copper:#B9662F; --orange:#E2742B; --white:#FFFFFF;
+  --copper-grad:linear-gradient(100deg,#B25F2B 0%,#E3A06C 35%,#C3733D 60%,#EAB289 100%);
+  --f-display:"Italiana","Didot","Bodoni 72",Georgia,serif;
+  --f-script:"Pinyon Script","Snell Roundhand","Apple Chancery",cursive;
+  --f-body:"Jost","Futura","Avenir Next",system-ui,sans-serif;
+  --col:min(680px,100%);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--sand);color:var(--slate);font-family:var(--f-body);font-weight:300;font-size:17px;line-height:1.6;margin:0;overflow-x:hidden}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0;line-height:1.05}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
+.copper{background:var(--copper-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.label{font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:var(--slate-soft)}
+.script{font-family:var(--f-script)}
+.wrap{width:var(--col);margin-inline:auto}
+section{padding-inline:20px;padding-block:72px;position:relative}
+.wave{display:block;width:100%;height:28px;position:absolute;left:0;top:-27px}
+
+/* ---------- mockup flag ---------- */
+.flag{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--slate);color:var(--paper);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:999px;opacity:.85}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:color-mix(in srgb,var(--blue) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid color-mix(in srgb,var(--slate) 10%,transparent)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;width:min(720px,100%)}
+.mono-sm{font-family:var(--f-display);font-size:26px;line-height:1;position:relative;width:34px;height:34px}
+.mono-sm span{position:absolute}
+.mono-sm span:last-child{left:11px;top:9px}
+nav ul{display:flex;gap:18px;list-style:none;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
+nav a{color:var(--slate);text-decoration:none;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:400}
+nav a:hover{color:var(--copper)}
+
+/* ---------- intro gatefold ---------- */
+#intro{position:fixed;inset:0;z-index:100;background:var(--sand);display:grid;place-items:center;perspective:1800px;transition:opacity .8s ease, transform .8s ease}
+#intro.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+.card{position:relative;width:min(74vw,330px);aspect-ratio:.62;transform-style:preserve-3d;cursor:pointer;transition:transform .9s ease}
+#intro.open .card{transform:scale(1.03)}
+.inner{position:absolute;inset:0;background:var(--peach);display:grid;place-content:center;text-align:center;gap:6px;box-shadow:0 30px 60px -30px rgba(59,69,89,.45)}
+.inner::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:color-mix(in srgb,var(--orange) 40%,transparent)}
+.inner .its{font-family:var(--f-script);font-size:42px;line-height:1;color:var(--copper)}
+.inner h1{font-size:clamp(44px,13vw,62px);color:var(--slate)}
+.inner h1 span{display:inline-block;opacity:0;transform:translateY(18px) rotate(-6deg)}
+#intro.open .inner h1 span{animation:pop .6s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.flap{position:absolute;top:0;bottom:0;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.6,0,.2,1)}
+.flap .face,.flap .back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap .back{transform:rotateY(180deg);background:var(--peach)}
+.flap-r{right:0;width:50%;transform-origin:right center;z-index:1}
+.flap-r .face{background:var(--blue-deep)}
+.flap-l{left:0;width:60%;transform-origin:left center;z-index:2}
+.flap-l .face svg.shape{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(4px 0 6px rgba(59,69,89,.18))}
+.flap-l .back{clip-path:polygon(0 0,90% 0,90% 100%,0 100%)}
+.flap-l .content{position:absolute;inset:0 10% 0 0;display:grid;place-content:center;text-align:center;gap:2px}
+.flap-l .names{font-family:var(--f-display);font-size:clamp(34px,10vw,46px);line-height:1}
+.flap-l .en{font-family:var(--f-script);font-size:30px;color:var(--white);line-height:1}
+.rings{width:56px;height:auto;margin:0 auto 18px}
+#intro.open .flap-l{transform:rotateY(-172deg)}
+#intro.open .flap-r{transform:rotateY(172deg);transition-delay:.18s}
+.tap{position:absolute;bottom:calc(9vh + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;animation:breathe 1.8s ease-in-out infinite}
+#intro.open .tap{opacity:0;animation:none}
+@keyframes breathe{50%{opacity:.45}}
+.skip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;background:none;border:1px solid color-mix(in srgb,var(--slate) 30%,transparent);border-radius:999px;padding:6px 14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+
+/* ---------- hero ---------- */
+.hero{background:var(--blue);text-align:center;padding-block:56px 88px;overflow:hidden}
+.hero::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:color-mix(in srgb,#C46A6A 45%,transparent)}
+.hero .wrap{position:relative;display:grid;justify-items:center;gap:22px}
+.hero h1{font-size:clamp(58px,17vw,128px);letter-spacing:-.01em}
+.hero h1 .w{display:inline-block}
+.hero.play h1 .w{animation:rise .9s cubic-bezier(.2,1.3,.4,1) backwards}
+.hero.play h1 .w:nth-child(2){animation-delay:.12s}
+.hero.play h1 .w:nth-child(3){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(40px) rotate(4deg)}}
+.hero .its{font-family:var(--f-script);font-size:clamp(40px,10vw,64px);color:var(--white);line-height:.6;display:block}
+.hero .sub{max-width:34ch;font-size:18px}
+.badge{width:150px;height:150px}
+.badge .spin{transform-origin:90px 90px;animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.count{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.count div{background:var(--paper);border-radius:10px;padding:10px 14px;min-width:74px}
+.count b{display:block;font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.count span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--slate-soft)}
+.note{font-size:13px;color:var(--slate-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:14px 26px;font-size:14px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;cursor:pointer;text-decoration:none;transition:transform .2s ease, background .2s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-dark{background:var(--slate);color:var(--paper)}
+.btn-ghost{background:transparent;color:var(--slate);border:1px solid var(--slate)}
+.btn-copper{background:var(--copper);color:var(--paper)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- section heads ---------- */
+.head{display:grid;gap:8px;margin-bottom:32px}
+.head h2{font-size:clamp(40px,10vw,60px)}
+.head p{max-width:52ch}
+
+/* ---------- invite finder ---------- */
+.invite{background:var(--peach)}
+.finder{display:flex;gap:10px;flex-wrap:wrap}
+.finder input{flex:1 1 220px;min-width:0;background:var(--paper);border:1px solid transparent;border-radius:999px;padding:14px 20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.chip{background:color-mix(in srgb,var(--paper) 55%,transparent);border:1px dashed color-mix(in srgb,var(--slate) 35%,transparent);border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer}
+.stage{margin-top:40px;display:grid;justify-items:center;min-height:120px}
+.envelope{position:relative;width:min(340px,100%);aspect-ratio:1.55;margin-top:200px;perspective:900px}
+.env-back{position:absolute;inset:0;background:#D4A985;border-radius:6px}
+.letter{position:absolute;left:6%;right:6%;bottom:8%;background:var(--paper);border-radius:4px;padding:22px 20px;box-shadow:0 10px 30px -12px rgba(59,69,89,.35);transform:translateY(45%);opacity:0;transition:transform 1s cubic-bezier(.3,1.3,.5,1) .45s,opacity .3s .45s,z-index 0s 1.3s;text-align:center;display:grid;align-content:start;gap:10px}
+.envelope.open .letter{transform:none;opacity:1;z-index:5}
+.env-front{position:absolute;inset:0;border-radius:6px;background:linear-gradient(to top right,#DDB592 50%,transparent 50.4%) left/50.2% 100% no-repeat,linear-gradient(to top left,#DDB592 50%,transparent 50.4%) right/50.2% 100% no-repeat;pointer-events:none}
+.env-front::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;background:#E0BC9B;clip-path:polygon(0 100%,0 28%,50% 0,100% 28%,100% 100%);border-radius:0 0 6px 6px}
+.env-flap{position:absolute;left:0;right:0;top:0;height:58%;background:#CFA07A;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease,z-index 0s .3s;z-index:3}
+.envelope.open .env-flap{transform:rotateX(180deg);z-index:0}
+.seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--copper);color:var(--paper);display:grid;place-items:center;font-family:var(--f-display);font-size:18px;z-index:4;transition:opacity .3s}
+.envelope.open .seal{opacity:0}
+.letter .dear{font-family:var(--f-script);font-size:34px;line-height:1;color:var(--copper)}
+.letter .parts{display:grid;gap:4px;text-align:left;margin:4px auto 0;font-size:15px}
+.letter .parts li{list-style:none;display:flex;gap:10px;align-items:center}
+.letter .parts .no{opacity:.4;text-decoration:line-through}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--copper);flex:none}
+.no .dot{background:transparent;border:1px solid var(--slate)}
+.role{font-size:14px;font-style:italic;color:var(--slate-soft)}
+.miss{background:var(--paper);border-radius:12px;padding:18px 20px;max-width:44ch;text-align:center}
+
+/* ---------- rsvp ---------- */
+.rsvp{background:var(--sand)}
+.heart{width:220px;max-width:100%;height:auto;display:block;margin-bottom:8px}
+form{display:grid;gap:22px}
+.field{display:grid;gap:6px}
+.field label,.field legend{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--slate-soft)}
+.field input,.field select,.field textarea{background:var(--paper);border:1px solid color-mix(in srgb,var(--slate) 18%,transparent);border-radius:10px;padding:12px 14px;width:100%}
+.field textarea{min-height:80px;resize:vertical}
+fieldset{border:0;padding:0;margin:0}
+.choice{display:flex;gap:12px;flex-wrap:wrap;align-items:center;min-height:64px;position:relative}
+.choice button{border-radius:999px;padding:14px 22px;border:1px solid var(--slate);background:var(--paper);cursor:pointer;transition:transform .35s cubic-bezier(.3,1.5,.5,1),background .2s,color .2s}
+.choice button[aria-pressed="true"]{background:var(--slate);color:var(--paper)}
+#yesBtn{font-weight:500}
+.guilt{min-height:1.6em;font-size:15px;color:var(--copper);font-style:italic}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>*{min-width:0}
+.done{background:var(--paper);border-radius:14px;padding:28px;text-align:center;display:grid;gap:10px}
+.done h3{font-size:38px}
+
+/* ---------- day ---------- */
+.day{background:var(--blue)}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.timeline li{display:grid;grid-template-columns:72px 1fr;gap:18px;padding-block:18px;border-top:1px solid color-mix(in srgb,var(--slate) 14%,transparent)}
+.timeline time{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1}
+.timeline h3{font-family:var(--f-body);font-weight:500;font-size:15px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:2px}
+
+/* ---------- info ---------- */
+.info{background:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.tile{background:var(--sand);border-radius:14px;padding:22px;display:grid;gap:8px;align-content:start}
+.tile .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile h3{font-size:28px}
+.tba{font-size:10px;letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--copper);color:var(--copper);border-radius:999px;padding:2px 8px;font-weight:500;white-space:nowrap}
+.swatches{display:flex;gap:6px;margin-top:4px}
+.swatches i{width:22px;height:22px;border-radius:50%;border:1px solid color-mix(in srgb,var(--slate) 15%,transparent)}
+
+/* ---------- faq ---------- */
+.faq{background:var(--peach)}
+details{border-top:1px solid color-mix(in srgb,var(--slate) 20%,transparent);padding-block:16px}
+details:last-child{border-bottom:1px solid color-mix(in srgb,var(--slate) 20%,transparent)}
+summary{cursor:pointer;font-family:var(--f-display);font-size:24px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--f-body);font-weight:300;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding-top:8px;max-width:56ch}
+
+/* ---------- footer ---------- */
+footer{background:var(--slate);color:var(--blue);text-align:center;padding-inline:20px;padding-block:64px 90px;position:relative;display:grid;gap:14px;justify-items:center}
+footer .big{font-family:var(--f-display);font-size:48px;color:var(--paper);line-height:1}
+footer .big .script{font-size:34px;color:var(--peach)}
+footer button{background:none;border:1px solid color-mix(in srgb,var(--blue) 50%,transparent);color:var(--blue);border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:150;width:100%;height:100%}
+
+@media (max-width:520px){
+  nav ul{gap:12px}
+  nav a{font-size:11px;letter-spacing:.12em}
+  .two{grid-template-columns:1fr}
+  .timeline li{grid-template-columns:60px 1fr;gap:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+
+<!-- ================= INTRO: the paper gatefold opens ================= -->
+<div id="intro" role="dialog" aria-label="Opening animation">
+  <button class="skip" id="skip" type="button">Skip</button>
+  <div class="card" id="card" role="button" tabindex="0" aria-label="Open the invitation">
+    <div class="inner">
+      <div class="its">It's</div>
+      <h1 aria-label="wedding time"><span>w</span><span>e</span><span>d</span><span>d</span><span>i</span><span>n</span><span>g</span><br><span>t</span><span>i</span><span>m</span><span>e</span></h1>
+    </div>
+    <div class="flap flap-r"><div class="face"></div><div class="back"></div></div>
+    <div class="flap flap-l">
+      <div class="face">
+        <svg class="shape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#CBD6E2" d="M0 0H90C99 6 97 13 92 20S86 33 92 40 99 53 93 60 86 73 92 80 99 93 91 100H0Z"/></svg>
+        <div class="content">
+          <svg class="rings" viewBox="0 0 60 40" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.6"><ellipse cx="22" cy="20" rx="17" ry="8" transform="rotate(-28 22 20)"/><ellipse cx="38" cy="22" rx="17" ry="8" transform="rotate(28 38 22)"/></g></svg>
+          <div class="names copper">Floor</div>
+          <div class="en">en</div>
+          <div class="names copper">Niels</div>
+        </div>
+      </div>
+      <div class="back"></div>
+    </div>
+  </div>
+  <p class="tap label">Tap the card to open</p>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="flag">Mockup · details are placeholders</div>
+
+<nav>
+  <div class="wrap">
+    <a href="#top" class="mono-sm copper" aria-label="Back to top"><span>F</span><span>N</span></a>
+    <ul>
+      <li><a href="#invite">Invite</a></li>
+      <li><a href="#rsvp">RSVP</a></li>
+      <li><a href="#day">The day</a></li>
+      <li><a href="#info">Info</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <svg class="badge" viewBox="0 0 180 180" aria-hidden="true">
+      <defs>
+        <linearGradient id="cg" x1="0" x2="1" y1="0" y2=".3"><stop offset="0" stop-color="#B25F2B"/><stop offset=".4" stop-color="#E3A06C"/><stop offset=".7" stop-color="#C3733D"/><stop offset="1" stop-color="#EAB289"/></linearGradient>
+        <path id="circ" d="M90 90m-68 0a68 68 0 1 1 136 0a68 68 0 1 1-136 0"/>
+      </defs>
+      <g class="spin"><text font-family="Jost, sans-serif" font-size="11.5" letter-spacing="3.2" fill="#3B4559"><textPath href="#circ">IT'S WEDDING TIME · IT'S WEDDING TIME · IT'S WEDDING TIME ·</textPath></text></g>
+      <text x="70" y="98" font-family="Italiana, Georgia, serif" font-size="54" fill="url(#cg)">F</text>
+      <text x="86" y="118" font-family="Italiana, Georgia, serif" font-size="54" fill="url(#cg)">N</text>
+    </svg>
+    <h1 aria-label="It's wedding time"><span class="its">It's</span><span class="w copper">wedding</span> <span class="w copper">time</span></h1>
+    <p class="sub">Floor and Niels are getting married, and you're on the very exclusive list of people we want there.</p>
+    <div class="count" id="count" aria-live="off">
+      <div><b id="cd-d">000</b><span>days</span></div>
+      <div><b id="cd-h">00</b><span>hours</span></div>
+      <div><b id="cd-m">00</b><span>minutes</span></div>
+      <div><b id="cd-s">00</b><span>seconds</span></div>
+    </div>
+    <p class="note">Counting down to a placeholder date. The real one goes here soon.</p>
+    <div class="row">
+      <a class="btn btn-dark" href="#invite">See my invite</a>
+      <a class="btn btn-ghost" href="#rsvp">RSVP</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= INVITE ================= -->
+<section class="invite" id="invite">
+  <svg class="wave" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#E4C7A8" d="M0 28V14C33 0 67 0 100 14S167 28 200 14 267 0 300 14 367 28 400 14V28Z"/></svg>
+  <div class="wrap">
+    <div class="head">
+      <span class="label">Your personal invite</span>
+      <h2>Is there post for you?</h2>
+      <p>Type your name the way it's written on your paper invite. We'll open your envelope.</p>
+    </div>
+    <form class="finder" id="finder" autocomplete="off">
+      <label for="who" class="label" style="position:absolute;left:-9999px">Your name</label>
+      <input id="who" placeholder="For example: Tom" required>
+      <button class="btn btn-dark" type="submit">Open my envelope</button>
+    </form>
+    <div class="chips"><span class="note">Try a demo guest:</span>
+      <button class="chip" type="button" data-name="Tom">Tom</button>
+      <button class="chip" type="button" data-name="Oma Jeanne">Oma Jeanne</button>
+      <button class="chip" type="button" data-name="Lotte & Bram">Lotte &amp; Bram</button>
+      <button class="chip" type="button" data-name="Ryan Gosling">Ryan Gosling</button>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+</section>
+
+<!-- ================= RSVP ================= -->
+<section class="rsvp" id="rsvp">
+  <svg class="wave" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#F6EEE6" d="M0 28V14C33 0 67 0 100 14S167 28 200 14 267 0 300 14 367 28 400 14V28Z"/></svg>
+  <div class="wrap">
+    <div class="head">
+      <svg class="heart" viewBox="0 0 220 60" aria-hidden="true"><g fill="none" stroke="#E2742B" stroke-width="1.8" stroke-linecap="round"><path d="M4 44C40 54 72 50 98 36"/><path d="M122 36C148 50 180 54 216 40"/><path d="M98 36C86 22 92 6 104 10 110 12 110 22 108 28 114 16 126 12 130 20 136 32 118 44 108 52 102 46 98 40 96 34"/><path d="M112 34C110 24 118 14 126 18"/></g></svg>
+      <span class="label">RSVP</span>
+      <h2>Will you be there?</h2>
+      <p>Please let us know before <strong>XX April</strong>. There is only one correct answer, but we've built both buttons anyway.</p>
+    </div>
+    <div id="rsvpWrap">
+      <form id="rsvpForm" novalidate>
+        <div class="field">
+          <label for="r-name">Name(s)</label>
+          <input id="r-name" placeholder="Who are we expecting?" required>
+        </div>
+        <fieldset class="field">
+          <legend>Are you coming?</legend>
+          <div class="choice">
+            <button type="button" id="yesBtn" aria-pressed="false">Yes, wouldn't miss it</button>
+            <button type="button" id="noBtn" aria-pressed="false">Sadly, no</button>
+          </div>
+          <p class="guilt" id="guilt" aria-live="polite"></p>
+        </fieldset>
+        <div class="two">
+          <div class="field">
+            <label for="r-count">How many of you?</label>
+            <select id="r-count"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+          </div>
+          <div class="field">
+            <label for="r-diet">Allergies or diet</label>
+            <input id="r-diet" placeholder="Vegetarian, no nuts, no coriander…">
+          </div>
+        </div>
+        <div class="field">
+          <label for="r-song">This song gets me on the dance floor</label>
+          <input id="r-song" placeholder="Artist – title (the DJ will see this)">
+        </div>
+        <div class="field">
+          <label for="r-advice">Marriage advice for Floor and Niels (optional, encouraged)</label>
+          <textarea id="r-advice" placeholder="Never go to bed angry. Or hungry."></textarea>
+        </div>
+        <div><button class="btn btn-copper" type="submit">Send my RSVP</button></div>
+        <p class="note">Mockup: answers aren't saved yet.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE DAY ================= -->
+<section class="day" id="day">
+  <svg class="wave" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#CBD6E2" d="M0 28V14C33 0 67 0 100 14S167 28 200 14 267 0 300 14 367 28 400 14V28Z"/></svg>
+  <div class="wrap">
+    <div class="head">
+      <span class="label">The day itself · times to be confirmed</span>
+      <h2>How the day unfolds</h2>
+    </div>
+    <ol class="timeline">
+      <li><time>14:00</time><div><h3>Ceremony</h3><p>The big yes. Tissues are provided; the waterproof mascara is up to you.</p></div></li>
+      <li><time>15:30</time><div><h3>Reception</h3><p>Bubbles, hugs, and group photos in which someone always blinks.</p></div></li>
+      <li><time>18:30</time><div><h3>Dinner</h3><p>The seating plan is in version 14. Please don't swap name cards.</p></div></li>
+      <li><time>21:00</time><div><h3>Party</h3><p>The dance floor opens. Your song request from the RSVP comes back to haunt you.</p></div></li>
+      <li><time>00:30</time><div><h3>Midnight fries</h3><p>We're in Belgium. This is not optional.</p></div></li>
+      <li><time>03:00</time><div><h3>Last song</h3><p>Taxi, bed, and a glass of water before you sleep. Trust us.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= PRACTICAL INFO ================= -->
+<section class="info" id="info">
+  <svg class="wave" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#FFFDFA" d="M0 28V14C33 0 67 0 100 14S167 28 200 14 267 0 300 14 367 28 400 14V28Z"/></svg>
+  <div class="wrap" style="width:min(900px,100%)">
+    <div class="head">
+      <span class="label">Practical info</span>
+      <h2>The boring bits, made slightly less boring</h2>
+    </div>
+    <div class="grid">
+      <article class="tile"><div class="top"><span class="label">When</span><span class="tba">To be announced</span></div><h3>Save the date</h3><p>Spring 2027. Block the whole weekend, recovery day included.</p></article>
+      <article class="tile"><div class="top"><span class="label">Where</span><span class="tba">To be announced</span></div><h3>Somewhere lovely</h3><p>We'll share the address as soon as the contract is signed and we stop changing our minds.</p></article>
+      <article class="tile"><div class="top"><span class="label">Dress code</span><span class="tba">Draft</span></div><h3>Festive, with dancing shoes</h3><p>Bonus points if you wear our colours. White is reserved for the couple.</p><div class="swatches" aria-label="Colours: dusty blue, peach, copper"><i style="background:#CBD6E2"></i><i style="background:#A9B8CA"></i><i style="background:#E4C7A8"></i><i style="background:#C3733D"></i></div></article>
+      <article class="tile"><div class="top"><span class="label">Getting there</span><span class="tba">To be announced</span></div><h3>Parking &amp; transport</h3><p>Parking info and the address for your navigation app. Carpooling is great; a designated driver is even better.</p></article>
+      <article class="tile"><div class="top"><span class="label">Overnight</span><span class="tba">To be announced</span></div><h3>Somewhere to sleep</h3><p>A short list of hotels and B&amp;Bs nearby, for when fries alone can't get you home.</p></article>
+      <article class="tile"><div class="top"><span class="label">Cadeautip</span><span class="tba">Details soon</span></div><h3>Your presence is the present</h3><p>But if you insist: a contribution to our honeymoon fund makes us very happy. Account details will be here.</p></article>
+      <article class="tile"><div class="top"><span class="label">Kids</span><span class="tba">To be announced</span></div><h3>Little guests</h3><p>Your invite says who's included. If in doubt, ask us before you ask the babysitter.</p></article>
+      <article class="tile"><div class="top"><span class="label">Photos</span></div><h3>Phones away at the ceremony</h3><p>Our photographer has it covered. Look at us, not your screen. At the party, snap away.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="faq" id="faq">
+  <svg class="wave" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#E4C7A8" d="M0 28V14C33 0 67 0 100 14S167 28 200 14 267 0 300 14 367 28 400 14V28Z"/></svg>
+  <div class="wrap">
+    <div class="head"><span class="label">Questions people actually asked</span><h2>FAQ</h2></div>
+    <details><summary>Can I bring a plus-one?</summary><p>If your invite names them, yes. If not, they can follow along on Instagram.</p></details>
+    <details><summary>What if it rains?</summary><p>There's a plan B with a roof. The dance floor doesn't care about the weather.</p></details>
+    <details><summary>Can I give a speech?</summary><p>Yes. Register with the witnesses first. Five minutes, maximum. Someone will be holding a stopwatch.</p></details>
+    <details><summary>I can't dance.</summary><p>Perfect. Neither can half the guest list. After midnight nobody remembers anyway.</p></details>
+    <details><summary>I missed the RSVP deadline.</summary><p>Call us right now, before Floor finishes the seating plan.</p></details>
+  </div>
+</section>
+
+<footer>
+  <svg class="wave" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#3B4559" d="M0 28V14C33 0 67 0 100 14S167 28 200 14 267 0 300 14 367 28 400 14V28Z"/></svg>
+  <div class="big">Floor <span class="script">en</span> Niels</div>
+  <p>Made with love and a worrying number of spreadsheets.</p>
+  <button type="button" id="replay">Replay the intro</button>
+</footer>
+
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+
+  /* ---------- confetti ---------- */
+  const cv = $('#confetti'), cx = cv.getContext('2d');
+  let bits = [], raf = null;
+  function size(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+  size(); addEventListener('resize', size);
+  function burst(n){
+    if (reduce) return;
+    const cols = ['#C3733D','#E3A06C','#CBD6E2','#A9B8CA','#E4C7A8','#E2742B','#FFFFFF'];
+    for (let i = 0; i < n; i++) bits.push({
+      x: cv.width/2 + (Math.random()-.5)*cv.width*.3, y: cv.height*.45,
+      vx: (Math.random()-.5)*16*devicePixelRatio, vy: (-Math.random()*16-6)*devicePixelRatio,
+      w: (6+Math.random()*6)*devicePixelRatio, h: (3+Math.random()*4)*devicePixelRatio,
+      r: Math.random()*6, vr: (Math.random()-.5)*.3, c: cols[i%cols.length], life: 0
+    });
+    if (!raf) tick();
+  }
+  function tick(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    bits.forEach(b => { b.vy += .45*devicePixelRatio; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life++;
+      cx.save(); cx.translate(b.x,b.y); cx.rotate(b.r); cx.fillStyle = b.c; cx.fillRect(-b.w/2,-b.h/2,b.w,Math.abs(Math.cos(b.r*2))*b.h+1); cx.restore(); });
+    bits = bits.filter(b => b.y < cv.height + 40 && b.life < 400);
+    raf = bits.length ? requestAnimationFrame(tick) : (cx.clearRect(0,0,cv.width,cv.height), null);
+  }
+
+  /* ---------- intro gatefold ---------- */
+  const intro = $('#intro'), hero = $('.hero');
+  let opened = false, timers = [];
+  function playHero(){ hero.classList.remove('play'); void hero.offsetWidth; hero.classList.add('play'); }
+  function close(){ intro.classList.add('gone'); setTimeout(() => { intro.hidden = true; }, 800); playHero(); }
+  function open(){
+    if (opened) return; opened = true;
+    intro.classList.add('open');
+    intro.querySelectorAll('.inner h1 span').forEach((s,i) => s.style.animationDelay = (0.9 + i*0.06) + 's');
+    timers.push(setTimeout(() => burst(140), 1500));
+    timers.push(setTimeout(close, 3600));
+  }
+  function start(){
+    timers.forEach(clearTimeout); timers = []; opened = false;
+    intro.hidden = false; intro.classList.remove('open','gone');
+    scrollTo(0,0);
+    timers.push(setTimeout(open, 2600));
+  }
+  $('#card').addEventListener('click', open);
+  $('#card').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  $('#skip').addEventListener('click', () => { timers.forEach(clearTimeout); close(); });
+  $('#replay').addEventListener('click', start);
+  if (reduce) intro.hidden = true; else start();
+
+  /* ---------- countdown (placeholder date) ---------- */
+  const target = new Date('2027-05-22T14:00:00');
+  const pad = (n,l=2) => String(n).padStart(l,'0');
+  function cd(){
+    let s = Math.max(0, Math.floor((target - new Date())/1000));
+    $('#cd-d').textContent = pad(Math.floor(s/86400),3); s %= 86400;
+    $('#cd-h').textContent = pad(Math.floor(s/3600)); s %= 3600;
+    $('#cd-m').textContent = pad(Math.floor(s/60));
+    $('#cd-s').textContent = pad(s%60);
+  }
+  cd(); setInterval(cd, 1000);
+
+  /* ---------- invite finder (demo guests) ---------- */
+  const PARTS = ['Ceremony','Reception','Dinner','Party'];
+  const GUESTS = [
+    { keys:['tom'], name:'Tom', parts:['Ceremony','Reception','Dinner','Party'], role:'Officially appointed opener of the dance floor.' },
+    { keys:['oma jeanne','jeanne','oma'], name:'Oma Jeanne', parts:['Ceremony','Reception','Dinner','Party'], role:'Guest of honour and head judge of the wedding cake.' },
+    { keys:['lotte & bram','lotte en bram','lotte','bram'], name:'Lotte & Bram', parts:['Ceremony','Reception','Party'], role:'Responsible for at least one embarrassing toast.' },
+  ];
+  const stage = $('#stage');
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function find(q){
+    q = q.trim().toLowerCase();
+    if (!q) return;
+    const g = GUESTS.find(g => g.keys.includes(q));
+    if (q === 'ryan gosling') {
+      stage.innerHTML = `<div class="miss"><p class="label">Hold on</p><p style="margin-top:6px">Ryan, we sent your invite years ago. Your people never answered. Floor is still waiting.</p></div>`;
+      return;
+    }
+    if (!g) {
+      stage.innerHTML = `<div class="miss"><p class="label">No envelope found</p><p style="margin-top:6px">We couldn't find “${esc(q)}”. A typo, or did you sneak onto this site? Check the spelling on your paper invite.</p></div>`;
+      return;
+    }
+    stage.innerHTML = `
+      <div class="envelope" id="env">
+        <div class="env-back"></div>
+        <div class="letter">
+          <span class="label">Invitation</span>
+          <div class="dear">Dear ${esc(g.name)},</div>
+          <p>You're invited to the wedding of Floor and Niels. You're welcome at:</p>
+          <ul class="parts">${PARTS.map(p => `<li class="${g.parts.includes(p)?'':'no'}"><span class="dot"></span>${p}</li>`).join('')}</ul>
+          <p class="role">Your role: ${esc(g.role)}</p>
+          <div><button class="btn btn-dark" type="button" id="toRsvp">RSVP for this invite</button></div>
+        </div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="seal">FN</div>
+      </div>`;
+    const env = $('#env');
+    env.style.marginTop = Math.max(40, env.querySelector('.letter').offsetHeight - env.offsetHeight*0.92 + 24) + 'px';
+    requestAnimationFrame(() => requestAnimationFrame(() => env.classList.add('open')));
+    $('#toRsvp').addEventListener('click', () => { $('#r-name').value = g.name; $('#rsvp').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); });
+  }
+  $('#finder').addEventListener('submit', e => { e.preventDefault(); find($('#who').value); });
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { $('#who').value = c.dataset.name; find(c.dataset.name); }));
+
+  /* ---------- RSVP ---------- */
+  const yes = $('#yesBtn'), no = $('#noBtn'), guilt = $('#guilt');
+  const LINES = ['Are you sure? There will be fries.', 'Really? Floor just put down the champagne.', 'Niels is pretending to be fine with it.', 'Okay. We understand. We will miss you, honestly.'];
+  let noTries = 0, dodges = 0, answer = null;
+  const canHover = matchMedia('(hover: hover)').matches;
+  function choose(v){ answer = v; yes.setAttribute('aria-pressed', v==='yes'); no.setAttribute('aria-pressed', v==='no'); }
+  yes.addEventListener('click', () => { choose('yes'); guilt.textContent = 'Excellent choice.'; no.style.transform = ''; yes.style.transform = ''; burst(60); });
+  no.addEventListener('pointerenter', () => {
+    if (!canHover || reduce || dodges >= 3 || answer === 'no') return;
+    dodges++;
+    no.style.transform = `translate(${(Math.random()*120-60)|0}px, ${(Math.random()*40-20)|0}px)`;
+  });
+  no.addEventListener('click', () => {
+    if (noTries < LINES.length - 1) {
+      guilt.textContent = LINES[noTries++];
+      yes.style.transform = `scale(${1 + noTries*0.08})`;
+      return;
+    }
+    guilt.textContent = LINES[LINES.length-1];
+    yes.style.transform = ''; no.style.transform = '';
+    choose('no');
+  });
+  $('#rsvpForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#r-name').value.trim();
+    if (!name) { $('#r-name').focus(); guilt.textContent = 'First tell us who you are.'; return; }
+    if (!answer) { guilt.textContent = 'Pick an answer. (Hint: the left one.)'; return; }
+    const song = $('#r-song').value.trim();
+    $('#rsvpWrap').innerHTML = answer === 'yes'
+      ? `<div class="done"><span class="label">RSVP received</span><h3 class="copper">See you on the dance floor, ${esc(name)}!</h3><p>${song ? `The DJ has been warned about “${esc(song)}”.` : 'You can still send us a song request later.'}</p></div>`
+      : `<div class="done"><span class="label">RSVP received</span><h3>We'll raise a glass to you, ${esc(name)}.</h3><p>And save you some fries. Probably.</p></div>`;
+    if (answer === 'yes') burst(160);
+  });
+})();
+</script>

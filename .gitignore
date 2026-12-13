@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+# personal Claude Code settings (may contain local paths/permissions)
+.claude/settings.local.json
+# never commit guest lists or exports with personal data
+*.csv
+*.xlsx

@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wedding Time: the game</title>
-<meta name="claude:search" content="A wedding website mockup styled like the start menu of a video game. Visitors press start, see the couple as illustrated characters side by side, hover a character to move the camera and read their trait card, and sign in as a guest to open their invite and RSVP. Includes a mission briefing with practical info and a progress screen.">
+<title>It's wedding time · Floor & Niels</title>
+<meta name="description" content="Floor & Niels are getting married on 01/05/2027 at Outfort, Antwerpen. Sign in with the code on your invite to RSVP.">
+<!-- Private wedding site: ask search engines not to list it (see also robots.txt) -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141926">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- Link preview in WhatsApp, Messenger, iMessage… (image needs a full URL; update it if you move to your own domain) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="It's wedding time · Floor & Niels">
+<meta property="og:description" content="01/05/2027 · Outfort, Antwerpen. Press start, sign in with the code on your invite and RSVP.">
+<meta property="og:url" content="https://npauwels8.github.io/Project-TT/">
+<meta property="og:image" content="https://npauwels8.github.io/Project-TT/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap">
@@ -227,7 +240,6 @@ ol.obj,ul.obj{margin:0;padding:0}
 .ttl-logo{animation:drop 1.1s cubic-bezier(.2,1.4,.4,1) backwards}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(1.15)}}
 
-.flag{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:9;font-size:11px;color:var(--mute);background:rgba(20,25,38,.6);padding:3px 10px;border-radius:999px;white-space:nowrap}
 
 /* ---------- phone ---------- */
 @media (max-width:760px){
@@ -283,7 +295,6 @@ ol.obj,ul.obj{margin:0;padding:0}
   </div>
   <kbd>E</kbd>
 </header>
-<div class="flag hud hide">Mockup · stylised characters, placeholder details</div>
 
 <button class="name hud hide" id="nNiels" data-who="niels"><span class="arr" aria-hidden="true">‹</span>Niels</button>
 <button class="name hud hide" id="nFloor" data-who="floor">Floor<span class="arr" aria-hidden="true">›</span></button>
@@ -333,14 +344,14 @@ ol.obj,ul.obj{margin:0;padding:0}
     </div>
     <form class="code" id="codeForm" autocomplete="off">
       <label for="code" style="position:absolute;left:-9999px">Invite code</label>
-      <input id="code" placeholder="FN-XXX" maxlength="12">
+      <input id="code" placeholder="FN-XXXXXX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button class="btn" type="submit">Sign in</button>
     </form>
     <p id="err" aria-live="polite"></p>
-    <div class="demo">The code is on your paper invite. Demo codes:
+    <div class="demo">The code is on your paper invite.<span id="demoCodes" hidden> Demo codes:
       <button type="button" data-code="FN-TOM">FN-TOM</button>
       <button type="button" data-code="FN-OMA">FN-OMA</button>
-      <button type="button" data-code="FN-LNB">FN-LNB</button>
+      <button type="button" data-code="FN-LNB">FN-LNB</button></span>
     </div>
     <div><button class="btn alt" type="button" id="cancel">Back <kbd style="margin-left:6px">Esc</kbd></button></div>
   </div>
@@ -383,6 +394,8 @@ const TRAITS = {
     stats:[['Dance moves',5],['Planning',6],['Patience',8],['Cooking',6],['Punctuality',4]],
     perks:[['Special ability','Builds IKEA furniture without opening the manual.'],['Weakness',"Says “one more game” and means four."],['Signature move','Finger guns. Always loaded.']] },
 };
+// Demo guests only work on your own computer (localhost) or with ?demo in the address; never on the live site.
+const DEMO = ['localhost','127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('demo');
 const GUESTS = {
   'FN-TOM':{ name:'Tom', n:1, parts:['Ceremony','Reception','Dinner','Party'], role:'Opener of the dance floor',
     compliment:"Without you we'd never have met. Thanks for that legendary party.\nFirst round's on us." },
@@ -703,7 +716,7 @@ function setFocus(who, src){
     <p class="sub">${d.sub}</p></div>
     <div class="stats">${d.stats.map(([n,v],si) => `<div class="stat"><span>${n}</span><span class="pips">${Array.from({length:10},(_,i) => `<i class="${i<v?'on':''}" style="animation-delay:${(si*10+i)*18}ms"></i>`).join('')}</span></div>`).join('')}</div>
     <div class="perks">${d.perks.map(([b,s]) => `<div class="perk"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
-    <p class="edit">Placeholder traits. You'll write the real ones.</p>`;
+`;
   retarget(false);
 }
 for (const b of document.querySelectorAll('.name')){
@@ -892,7 +905,7 @@ async function signIn(raw){
   if (/^[A-Z0-9]{6}$/.test(code)) code = 'FN-' + code;
   if (!code){ err.textContent = 'Type your invite code first.'; return; }
   if (signingIn) return;
-  let g = GUESTS[code];
+  let g = DEMO ? GUESTS[code] : null;
   if (!g){
     signingIn = true; err.textContent = 'Connecting to server…';
     try {
@@ -927,6 +940,7 @@ function signOut(){
 $('#signBtn').addEventListener('click', openSignin);
 $('#cancel').addEventListener('click', closeSignin);
 $('#codeForm').addEventListener('submit', e => { e.preventDefault(); signIn($('#code').value); });
+$('#demoCodes').hidden = !DEMO;
 document.querySelectorAll('.demo button').forEach(b => b.addEventListener('click', () => { $('#code').value = b.dataset.code; signIn(b.dataset.code); }));
 
 /* ================= KEYBOARD ================= */

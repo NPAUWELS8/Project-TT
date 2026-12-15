@@ -1197,10 +1197,15 @@ document.querySelectorAll('.demo button').forEach(b => b.addEventListener('click
 if (touch){
   const pane = tab => tab === 'duo' ? null : $('#p-' + tab);
   let sw = null;
-  const place = (el, x, anim) => { if (!el) return; el.style.transition = anim ? 'transform .3s cubic-bezier(.2,.8,.3,1)' : 'none'; el.style.transform = `translateX(${x}px)`; };
-  const reset = el => { if (!el) return; el.style.transition = 'none'; el.style.transform = ''; el.classList.remove('peek'); void el.offsetWidth; el.style.transition = ''; };
+  const place = (el, x, anim) => { if (!el) return; el.style.willChange = 'transform'; el.style.transition = anim ? 'transform .3s cubic-bezier(.2,.8,.3,1)' : 'none'; el.style.transform = `translateX(${x}px)`; };
+  const reset = el => { if (!el) return; el.style.transition = 'none'; el.style.transform = ''; el.style.willChange = ''; el.classList.remove('peek'); void el.offsetWidth; el.style.transition = ''; };
+  const mark = tab => document.querySelectorAll('#tabs .t').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  // A slide that is still running after release. A new touch finishes it right away, so a quick second swipe
+  // always starts from the tab you just went to (instead of the one you came from).
+  let pending = null;
+  const settle = () => { if (!pending) return; const p = pending; pending = null; clearTimeout(p.timer); p.done(); };
   addEventListener('touchstart', e => {
-    sw = null;
+    sw = null; settle();
     if (!state.started || e.touches.length !== 1 || !$('#signin').classList.contains('hide')) return;
     const p = e.touches[0], edge = 24;
     if (p.clientX < edge || p.clientX > innerWidth - edge) return;
@@ -1219,6 +1224,7 @@ if (touch){
     const W = innerWidth, j = sw.i + (dx < 0 ? 1 : -1), next = TABS[j];
     if (sw.next !== next){ reset(pane(sw.next)); sw.next = next; if (pane(next)) pane(next).classList.add('peek'); }
     sw.dx = next ? dx : dx * .25;                                // no tab that way: stretch a little
+    mark(next && Math.abs(dx) > W * .33 ? next : state.tab);
     place(pane(state.tab), sw.dx);
     if (next) place(pane(next), sw.dx + (dx < 0 ? W : -W));
     if (next === 'duo' || state.tab === 'duo'){                  // the names belong to the duo tab: fade them along
@@ -1228,15 +1234,18 @@ if (touch){
   }, { passive:false });
   const finish = commit => {
     const cur = state.tab, next = sw.next, dir = sw.dx < 0 ? -1 : 1, W = innerWidth;
-    const go = commit && next;
+    const go = commit && next, target = go ? next : cur;
     place(pane(cur), go ? dir * W : 0, true);
     if (next) place(pane(next), go ? 0 : -dir * W, true);
     sw = null;
-    setTimeout(() => {
+    mark(target);                                                // the highlight moves right away, not after the slide
+    state.tab = target;
+    const done = () => {
       document.querySelectorAll('.name').forEach(n => { n.style.transition = ''; n.style.opacity = ''; });
-      if (go) setTab(next); else setTab(cur);                    // restores the correct visible/hidden state
+      if (state.tab === target) setTab(target);                  // restores the visible/hidden state (unless a tab was tapped meanwhile)
       reset(pane(cur)); reset(pane(next));
-    }, 300);
+    };
+    pending = { done, timer: setTimeout(() => { pending = null; done(); }, 300) };
   };
   addEventListener('touchend', () => {
     if (!sw || sw.axis !== 'x') { sw = null; return; }

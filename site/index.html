@@ -148,6 +148,7 @@ body.f-niels #nNiels{transform:translateY(-34vh) scale(.6);transform-origin:left
 /* ---------- panels ---------- */
 .panel{position:fixed;z-index:15;top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));right:clamp(16px,5vw,90px);width:min(500px,calc(100% - 32px));background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:24px;overflow-y:auto;display:grid;align-content:start;gap:18px;transition:opacity .4s, transform .5s cubic-bezier(.2,1.1,.4,1)}
 .panel.hide{transform:translateX(50px)}
+.panel.peek.hide{opacity:1!important}   /* the next tab peeking in during a swipe */
 .panel h2{font-size:44px}
 .panel .kicker{font:800 14px/1 var(--f-game);letter-spacing:.1em;color:var(--copper);text-transform:uppercase}
 .obj{display:grid;gap:0}
@@ -1189,29 +1190,60 @@ $('#demoCodes').hidden = !DEMO;
 document.querySelectorAll('.demo button').forEach(b => b.addEventListener('click', () => { $('#code').value = b.dataset.code; signIn(b.dataset.code); }));
 
 /* ================= KEYBOARD ================= */
-// Phones: swipe left/right to go to the next/previous tab (an extra next to tapping the tabs).
-// Only a clear, long-enough sideways swipe counts; not from the screen edges (iOS 'back' gesture),
-// not from form fields, not while the sign-in window is open, and no wrapping past the first/last tab.
+// Phones: drag sideways to move between tabs, like pages. The current panel follows the finger and the
+// next one slides in beside it; let go past a third of the screen (or flick) to switch, otherwise it springs back.
+// Not from the screen edges (iOS 'back' gesture), not from form fields, not while the sign-in window is open,
+// and no wrapping past the first/last tab (it stretches a little and bounces back instead).
 if (touch){
+  const pane = tab => tab === 'duo' ? null : $('#p-' + tab);
   let sw = null;
+  const place = (el, x, anim) => { if (!el) return; el.style.transition = anim ? 'transform .3s cubic-bezier(.2,.8,.3,1)' : 'none'; el.style.transform = `translateX(${x}px)`; };
+  const reset = el => { if (!el) return; el.style.transition = 'none'; el.style.transform = ''; el.classList.remove('peek'); void el.offsetWidth; el.style.transition = ''; };
   addEventListener('touchstart', e => {
     sw = null;
     if (!state.started || e.touches.length !== 1 || !$('#signin').classList.contains('hide')) return;
     const p = e.touches[0], edge = 24;
     if (p.clientX < edge || p.clientX > innerWidth - edge) return;
-    if (e.target.closest('input, select, textarea, #lang')) return;
-    sw = { x:p.clientX, y:p.clientY, t:Date.now() };
+    if (e.target.closest('input, select, textarea, #lang, #tabs')) return;
+    sw = { x:p.clientX, y:p.clientY, t:Date.now(), axis:null, dx:0, i:TABS.indexOf(state.tab), next:null };
   }, { passive:true });
-  addEventListener('touchcancel', () => { sw = null; }, { passive:true });
-  addEventListener('touchend', e => {
-    if (!sw) return;
-    const p = e.changedTouches[0], dx = p.clientX - sw.x, dy = p.clientY - sw.y, ms = Date.now() - sw.t;
+  addEventListener('touchmove', e => {
+    if (!sw || sw.axis === 'y') return;
+    const p = e.touches[0], dx = p.clientX - sw.x, dy = p.clientY - sw.y;
+    if (!sw.axis){
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      sw.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'x' : 'y';   // decide once: page swipe or normal scrolling
+      if (sw.axis === 'y'){ sw = null; return; }
+    }
+    e.preventDefault();                                          // we own this gesture now: no vertical scrolling
+    const W = innerWidth, j = sw.i + (dx < 0 ? 1 : -1), next = TABS[j];
+    if (sw.next !== next){ reset(pane(sw.next)); sw.next = next; if (pane(next)) pane(next).classList.add('peek'); }
+    sw.dx = next ? dx : dx * .25;                                // no tab that way: stretch a little
+    place(pane(state.tab), sw.dx);
+    if (next) place(pane(next), sw.dx + (dx < 0 ? W : -W));
+    if (next === 'duo' || state.tab === 'duo'){                  // the names belong to the duo tab: fade them along
+      const f = Math.min(1, Math.abs(dx) / (W * .6));
+      document.querySelectorAll('.name').forEach(n => { n.style.transition = 'none'; n.style.opacity = state.tab === 'duo' ? 1 - f : f; n.classList.remove('hide'); });
+    }
+  }, { passive:false });
+  const finish = commit => {
+    const cur = state.tab, next = sw.next, dir = sw.dx < 0 ? -1 : 1, W = innerWidth;
+    const go = commit && next;
+    place(pane(cur), go ? dir * W : 0, true);
+    if (next) place(pane(next), go ? 0 : -dir * W, true);
     sw = null;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || ms > 800) return;   // too short, too diagonal or too slow
-    if (getSelection && String(getSelection()).length) return;                       // they were selecting text
-    const i = TABS.indexOf(state.tab) + (dx < 0 ? 1 : -1);
-    if (i >= 0 && i < TABS.length) setTab(TABS[i]);
+    setTimeout(() => {
+      document.querySelectorAll('.name').forEach(n => { n.style.transition = ''; n.style.opacity = ''; });
+      if (go) setTab(next); else setTab(cur);                    // restores the correct visible/hidden state
+      reset(pane(cur)); reset(pane(next));
+    }, 300);
+  };
+  addEventListener('touchend', () => {
+    if (!sw || sw.axis !== 'x') { sw = null; return; }
+    const ms = Date.now() - sw.t, dist = Math.abs(sw.dx);
+    finish(dist > innerWidth * .33 || (dist > 40 && dist / ms > .5));
   }, { passive:true });
+  addEventListener('touchcancel', () => { if (sw && sw.axis === 'x') finish(false); else sw = null; }, { passive:true });
 }
 addEventListener('keydown', e => {
   if (!state.started){ start(); return; }

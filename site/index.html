@@ -93,6 +93,21 @@ kbd{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 
 #tabs .row::-webkit-scrollbar{display:none}
 #tabs button.t{background:none;border:0;padding:8px 12px;font:800 18px/1 var(--f-game);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);white-space:nowrap;position:relative}
 #tabs button.t.on{color:var(--copper)}
+body.guestless #tabs button[data-tab="invite"]::before{content:"";position:absolute;top:1px;right:1px;width:8px;height:8px;border-radius:50%;background:var(--copper);animation:bpulse 1.8s ease-out infinite}
+@keyframes bpulse{0%{box-shadow:0 0 0 0 rgba(224,120,78,.7)}70%,100%{box-shadow:0 0 0 7px rgba(224,120,78,0)}}
+#quest{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 9px;border-radius:10px;background:rgba(31,16,12,.9);border:1px solid var(--copper);color:var(--ink);cursor:pointer;text-align:left;animation:qpulse 2.4s ease-out infinite;transition:opacity .4s,transform .5s cubic-bezier(.2,1.2,.4,1)}
+#quest:hover{background:var(--copper-deep)}
+#quest.off{opacity:0;pointer-events:none;transform:translate(-50%,16px);animation:none}
+#quest .q-ic{width:26px;height:26px;flex:none;border-radius:50%;background:var(--copper);color:var(--night);display:grid;place-items:center;font:900 16px/1 var(--f-game)}
+#quest small{display:block;font:800 11px/1 var(--f-game);letter-spacing:.12em;text-transform:uppercase;color:var(--copper)}
+#quest:hover small{color:var(--ink)}
+#quest b{display:block;font:800 17px/1.1 var(--f-game);letter-spacing:.04em;text-transform:uppercase;margin-top:3px;white-space:nowrap}
+#quest .arr{font-size:18px;color:var(--copper)}
+#quest:hover .arr{color:var(--ink)}
+@keyframes qpulse{0%{box-shadow:0 0 0 0 rgba(224,120,78,.5)}70%,100%{box-shadow:0 0 0 12px rgba(224,120,78,0)}}
+#tapHint{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:11;font-size:14px;padding:6px 14px;border-radius:999px;background:rgba(31,16,12,.75);color:var(--ink);white-space:nowrap;pointer-events:none;transition:opacity .5s}
+#tapHint.off{opacity:0}
+@media (prefers-reduced-motion:reduce){ #quest,body.guestless #tabs button[data-tab="invite"]::before{animation:none} }
 #tabs button.t.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;background:var(--copper)}
 #tabs kbd{flex:none}
 #lang{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:16px;z-index:60;display:flex;background:rgba(31,16,12,.82);border:1px solid var(--line);border-radius:8px;padding:3px}
@@ -307,6 +322,9 @@ ol.obj,ul.obj{margin:0;padding:0}
   #hints{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   #hints button{padding:8px 10px}
   #hints button kbd{display:none}
+  #quest{bottom:calc(106px + env(safe-area-inset-bottom,0px));padding:6px 12px 6px 8px;gap:10px}
+  #quest b{font-size:15px}
+  #quest .q-ic{width:24px;height:24px;font-size:14px}
   #rating{display:none}
   #lang{top:auto;right:auto;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .two{grid-template-columns:minmax(0,1fr)}
@@ -385,6 +403,13 @@ ol.obj,ul.obj{margin:0;padding:0}
   <i class="sep"></i>
   <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#EBCFC4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#EBCFC4"/></svg><b id="player" style="font-weight:800">Not signed in</b></span>
 </div>
+<!-- first-visit guidance: only while not signed in / until the first character tap -->
+<button id="quest" class="off" type="button" aria-label="Open your invite" data-i18n-aria="questOpen">
+  <span class="q-ic" aria-hidden="true">!</span>
+  <span><small data-i18n="questNew">New quest</small><b data-i18n="questOpen">Open your invite</b></span>
+  <span class="arr" aria-hidden="true">→</span>
+</button>
+<div id="tapHint" class="off" aria-hidden="true" data-i18n="tapHint">Tap Niels or Floor to get to know them</div>
 <div id="hints" class="hud hide">
   <button id="signBtn" type="button"><kbd>Enter</kbd><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg><span class="lbl" id="signLbl">Sign in as guest</span></button>
 </div>
@@ -593,6 +618,8 @@ const UI = {
   codeHint: L('The code is on your paper invite.','De code staat op je papieren uitnodiging.'), demoCodes: L(' Demo codes:',' Democodes:'), back: L('Back','Terug'),
   production: L('A Floor &amp; Niels production&nbsp;·&nbsp;2027','Een Floor &amp; Niels productie&nbsp;·&nbsp;2027'),
   loadingFloor: L('Loading the dance floor…','Dansvloer laden…'),
+  questNew: L('New quest','Nieuwe missie'), questOpen: L('Open your invite','Open je uitnodiging'),
+  tapHint: L('Tap Niels or Floor to get to know them','Tik op Niels of Floor om ze te leren kennen'),
   tipHover: L('Tip: hover a character to inspect them.','Tip: ga met je muis over een personage om het te bekijken.'),
   pressKey: L('Press any key','Druk op een toets'), tapStart: L('Tap to start','Tik om te starten'),
   achUnlocked: L('Achievement unlocked','Prestatie ontgrendeld'), hasSignedIn: L('has signed in','is aangemeld'),
@@ -905,11 +932,18 @@ function want(who, ms){
   pendT = setTimeout(() => { pend = null; setFocus(who === 'none' ? null : who, 'hover'); }, ms);
 }
 function cancelWant(){ pend = null; clearTimeout(pendT); }
+// While the 'New quest' prompt is showing, the area around it doesn't zoom in on a character,
+// so the mouse can reach the prompt without the camera (and the prompt) moving away.
+function nearQuest(x, y){
+  const q = $('#quest'); if (q.classList.contains('off')) return false;
+  const r = q.getBoundingClientRect(), pad = 60;
+  return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
+}
 function steer(pt){
   if (!art || !state.started || state.tab !== 'duo') return;
   const z = zones(), x = pt.clientX, y = pt.clientY;
   if (!state.focus){
-    const who = inZone(z.niels, x, y) ? 'niels' : inZone(z.floor, x, y) ? 'floor' : null;
+    const who = nearQuest(x, y) ? null : inZone(z.niels, x, y) ? 'niels' : inZone(z.floor, x, y) ? 'floor' : null;
     stage.style.cursor = who ? 'pointer' : 'default';
     if (who) want(who, 110); else cancelWant();
     return;
@@ -930,7 +964,7 @@ stage.addEventListener('pointerleave', () => { lastPt = null; });
 document.documentElement.addEventListener('mouseleave', () => { if (state.focus && state.src === 'hover') want('none', 850); });
 document.documentElement.addEventListener('mouseenter', () => { if (pend === 'none') cancelWant(); });
 // Hovering the HUD (top menu, stat bar, sign-in button, rating box) zooms back out to the overview.
-for (const el of document.querySelectorAll('#tabs, #statbar, #hints, #rating')){
+for (const el of document.querySelectorAll('#tabs, #statbar, #hints, #rating, #quest')){
   el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && state.focus && state.tab === 'duo') want('none', 120); });
   el.addEventListener('pointerleave', () => { if (pend === 'none') cancelWant(); });
 }
@@ -949,6 +983,7 @@ $('#traits').addEventListener('click', () => { if (touch && state.focus && state
 function setFocus(who, src){
   if (who === state.focus) return;
   state.focus = who; state.src = src || 'name';
+  updateQuest();
   cancelWant(); lockUntil = performance.now() + 1000;   // let the camera finish before hover can change it again
   if (lastPt) setTimeout(() => lastPt && steer(lastPt), 1050);
   document.body.classList.toggle('f-floor', who === 'floor');
@@ -986,6 +1021,7 @@ function setTab(tab){
   if (!duo){ setFocus(null); }
   for (const p of ['story','invite','brief','progress']) $('#p-'+p).classList.toggle('hide', p !== tab);
   if (tab === 'invite') renderInvite();
+  updateQuest();
   if (tab === 'progress'){ $('#pbar').style.width = '0'; $('#pct').textContent = '0%'; requestAnimationFrame(() => { $('#pbar').style.transition = 'width 1.2s cubic-bezier(.2,1,.4,1)'; $('#pbar').style.width = pct + '%'; countUp($('#pct'), pct); }); }
   retarget(false);
 }
@@ -1174,12 +1210,13 @@ async function signIn(raw){
   $('#signLbl').textContent = t('signOut');
   toast(g.name);
   addGuests(g);
+  updateQuest();
   setTab('invite');   // straight to the invite: no character hover in between
   setTimeout(() => { achievement(g.prev ? t('achWelcome') : g.n > 1 ? t('achP34') : t('achP3')); }, 900);
 }
 function signOut(){
   state.guest = null; $('#player').textContent = t('notSignedIn'); $('#signLbl').textContent = t('signInGuest');
-  clearGuests();
+  clearGuests(); updateQuest();
   if (state.tab === 'invite') renderInvite();
   retarget(false);
 }
@@ -1312,6 +1349,17 @@ function boot(){
   };
   requestAnimationFrame(step);
 }
+// First-visit guidance. The quest prompt shows on the home tab until they're signed in; the "!" on the
+// Invite tab too. Phones also get a one-time hint to tap a character (gone after the first tap, remembered).
+let questReady = false, tapSeen = localStorage.getItem('tapSeen') === '1';
+function updateQuest(){
+  const home = state.started && state.tab === 'duo' && !state.focus, onDuo = state.started && state.tab === 'duo';
+  document.body.classList.toggle('guestless', state.started && !state.guest);
+  $('#quest').classList.toggle('off', !(questReady && (touch ? home : onDuo) && !state.guest));
+  $('#tapHint').classList.toggle('off', !(touch && home && !tapSeen));
+  if (touch && state.focus && !tapSeen){ tapSeen = true; try { localStorage.setItem('tapSeen','1'); } catch(e){} }
+}
+$('#quest').addEventListener('click', openSignin);
 function start(){
   if (state.started || !ready) return;
   state.started = true;
@@ -1320,6 +1368,8 @@ function start(){
   document.querySelectorAll('.hud').forEach(h => h.classList.remove('hide'));
   stage.classList.add('enter'); retarget(false);
   setTimeout(() => { cheer(); burst(90); }, reduce ? 0 : 1300);
+  setTimeout(() => { questReady = true; updateQuest(); }, reduce ? 0 : 2200);
+  updateQuest();
 }
 $('#title').addEventListener('click', start);
 

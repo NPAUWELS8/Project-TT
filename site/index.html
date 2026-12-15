@@ -1160,19 +1160,25 @@ $('#p-invite').addEventListener('click', e => { if (e.target.closest('[data-act=
 /* ================= SIGN IN ================= */
 function openSignin(){
   if (state.guest){ signOut(); return; }
-  $('#signin').classList.remove('hide'); $('#err').textContent = ''; setTimeout(() => $('#code').focus(), 50);
+  $('#signin').classList.remove('hide'); $('#err').textContent = ''; if (!touch) setTimeout(() => $('#code').focus(), 50);
 }
 function closeSignin(){ const si = $('#signin'); si.classList.add('hide'); si.classList.remove('typing'); }
-// Phones: the on-screen keyboard covers the bottom of the screen. Keep the sign-in window inside the part that
-// is still visible (the "visual viewport"), and switch to the compact layout as soon as they tap the code field.
-// (It stays compact until the window closes, so the Sign in button doesn't jump away just as they tap it.)
-if (touch){
-  for (const ev of ['focus', 'touchstart', 'input']) $('#code').addEventListener(ev, () => $('#signin').classList.add('typing'), { passive:true });
-  const vv = window.visualViewport;
-  if (vv){
-    const fit = () => { const si = $('#signin'); si.style.top = vv.offsetTop + 'px'; si.style.height = vv.height + 'px'; si.style.bottom = 'auto'; };
-    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
-  }
+// Phones: the on-screen keyboard covers the bottom of the screen. Browsers don't say when it is open, but the
+// visible area (the "visual viewport") shrinks by a few hundred pixels when it is. Only then does the sign-in
+// window switch to its compact layout and fit itself into what is still visible; when the keyboard closes it
+// returns to the full layout. The tallest visible height seen at the current width is the "no keyboard" size.
+if (touch && window.visualViewport){
+  const vv = window.visualViewport, full = {};
+  const fit = () => {
+    const w = innerWidth;
+    full[w] = Math.max(full[w] || 0, vv.height, innerHeight);
+    const kb = full[w] - vv.height > 150;
+    const si = $('#signin');
+    si.classList.toggle('typing', kb);
+    if (kb){ si.style.top = vv.offsetTop + 'px'; si.style.height = vv.height + 'px'; si.style.bottom = 'auto'; }
+    else { si.style.top = si.style.height = si.style.bottom = ''; }
+  };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
 }
 /* RSVP server: a Google Apps Script web app on top of the RSVP spreadsheet */
 const API = 'https://script.google.com/macros/s/AKfycbycTpDD293Kc_Pf6DxWhLwMmzL3zVoxDbXHMl9YjtEEdh-AKYaLerTWsOi12DD4ouWC/exec';

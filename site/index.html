@@ -1189,6 +1189,30 @@ $('#demoCodes').hidden = !DEMO;
 document.querySelectorAll('.demo button').forEach(b => b.addEventListener('click', () => { $('#code').value = b.dataset.code; signIn(b.dataset.code); }));
 
 /* ================= KEYBOARD ================= */
+// Phones: swipe left/right to go to the next/previous tab (an extra next to tapping the tabs).
+// Only a clear, long-enough sideways swipe counts; not from the screen edges (iOS 'back' gesture),
+// not from form fields, not while the sign-in window is open, and no wrapping past the first/last tab.
+if (touch){
+  let sw = null;
+  addEventListener('touchstart', e => {
+    sw = null;
+    if (!state.started || e.touches.length !== 1 || !$('#signin').classList.contains('hide')) return;
+    const p = e.touches[0], edge = 24;
+    if (p.clientX < edge || p.clientX > innerWidth - edge) return;
+    if (e.target.closest('input, select, textarea, #lang')) return;
+    sw = { x:p.clientX, y:p.clientY, t:Date.now() };
+  }, { passive:true });
+  addEventListener('touchcancel', () => { sw = null; }, { passive:true });
+  addEventListener('touchend', e => {
+    if (!sw) return;
+    const p = e.changedTouches[0], dx = p.clientX - sw.x, dy = p.clientY - sw.y, ms = Date.now() - sw.t;
+    sw = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || ms > 800) return;   // too short, too diagonal or too slow
+    if (getSelection && String(getSelection()).length) return;                       // they were selecting text
+    const i = TABS.indexOf(state.tab) + (dx < 0 ? 1 : -1);
+    if (i >= 0 && i < TABS.length) setTab(TABS[i]);
+  }, { passive:true });
+}
 addEventListener('keydown', e => {
   if (!state.started){ start(); return; }
   if (e.target.closest('input,textarea,select')) { if (e.key === 'Escape') closeSignin(); return; }

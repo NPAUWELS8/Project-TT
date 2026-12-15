@@ -155,6 +155,7 @@ body.f-niels #nNiels{transform:translateY(-34vh) scale(.6);transform-origin:left
 .obj li:first-child{border-top:0}
 .obj .box{width:16px;height:16px;border:2px solid var(--copper);border-radius:3px;margin-top:4px}
 .obj .box.done{background:var(--copper)}
+.obj .pin{width:9px;height:9px;margin:7px 0 0 4px;background:var(--copper);transform:rotate(45deg);box-shadow:0 0 0 3px rgba(224,120,78,.18)}
 .obj b{display:block;font:800 18px/1.2 var(--f-game);letter-spacing:.03em;text-transform:uppercase}
 .obj p{font-size:15px;color:var(--mute)}
 .chip{font:800 11px/1 var(--f-game);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--copper);color:var(--copper);border-radius:4px;padding:4px 6px;white-space:nowrap;margin-top:3px}
@@ -189,22 +190,38 @@ ol.obj,ul.obj{margin:0;padding:0}
 .btn:hover{transform:translateY(-2px);background:var(--peach)}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--mute)}
 .btn.alt:hover{background:rgba(235,207,196,.1)}
-.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.part{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px}
-.part b{font:800 17px/1.1 var(--f-game);text-transform:uppercase;letter-spacing:.04em}
-.part small{font-size:12px;color:var(--mute)}
-.part.on{border-color:var(--copper);background:rgba(224,120,78,.12)}
+.parts{display:grid;gap:2px;padding:14px 16px;border-radius:10px;background:rgba(235,207,196,.05);border-left:3px solid var(--copper)}
+.parts-head{display:grid;gap:2px;margin-bottom:6px}
+.parts-head b{font:800 15px/1.2 var(--f-game);letter-spacing:.08em;text-transform:uppercase;color:var(--copper)}
+.parts-head span{font-size:13px;color:var(--mute)}
+.part{display:grid;grid-template-columns:22px auto 1fr;align-items:baseline;gap:10px;padding:5px 0}
+.part .ic{font-weight:700;color:var(--copper);text-align:center}
+.part b{font:800 16px/1.2 var(--f-game);text-transform:uppercase;letter-spacing:.04em}
+.part small{font-size:13px;color:var(--mute)}
 .part.off{opacity:.45}
+.part.off .ic{color:var(--mute)}
 .field{display:grid;gap:6px}
 .field label{font:800 13px/1 var(--f-game);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .field input,.field select,.field textarea{background:rgba(235,207,196,.08);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-size:16px;width:100%}
 .field textarea{min-height:70px;resize:vertical}
 .field select option{background:var(--slate)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.choice{display:flex;gap:10px;flex-wrap:wrap;position:relative;min-height:50px}
-.choice button{transition:transform .35s cubic-bezier(.3,1.5,.5,1),background .2s,color .2s}
-.choice button[aria-pressed="true"]{background:var(--ink);color:var(--night)}
-.choice #yes{transform-origin:0 50%;position:relative;z-index:1}
+.choice{border:0;margin:0;padding:0;min-width:0;gap:8px}
+.choice legend{padding:0;margin-bottom:8px;font:800 13px/1 var(--f-game);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .2s,background .2s}
+.opt:hover{border-color:rgba(224,120,78,.6)}
+.opt{position:relative}
+.opt input{position:absolute;left:14px;top:50%;width:20px;height:20px;margin:-10px 0 0;opacity:0;pointer-events:none}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;transition:border-color .2s}
+.opt .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--copper);transform:scale(0);transition:transform .2s}
+.opt b{display:block;font:800 17px/1.2 var(--f-game);letter-spacing:.04em;text-transform:uppercase}
+.opt small{font-size:13px;color:var(--mute)}
+.opt:has(input:checked){border-color:var(--copper);background:rgba(224,120,78,.12)}
+.opt:has(input:checked) .dot{border-color:var(--copper)}
+.opt:has(input:checked) .dot::after{transform:scale(1)}
+.opt:has(input:focus-visible){outline:2px solid var(--copper);outline-offset:2px}
+.field label.opt{font:400 15px/1.35 var(--f-body,inherit);letter-spacing:0;text-transform:none;color:var(--ink)}
+#ifYes[hidden]{display:none}
 .guilt{min-height:1.5em;color:var(--peach);font-style:italic;font-size:15px}
 .note{font-size:12px;color:var(--mute)}
 .compliment{border:1px solid var(--copper);background:linear-gradient(135deg,rgba(224,120,78,.2),rgba(224,120,78,.04));border-radius:12px;padding:16px 18px;display:grid;gap:8px}
@@ -501,14 +518,13 @@ const TIPS = [
   L('Loading emotional speeches…','Emotionele speeches laden…'),
   L('Tip: Hold Niels’s hand to restore 20 HP.','Tip: hou Niels’ hand vast voor +20 HP.'),
 ];
-// "Decline" button jokes
+// Shown when someone picks "No" (one per click, in turn)
 const GUILT = [
   L('Are you sure? There will be fries.','Zeker weten? Er zijn frietjes.'),
   L('Really? Floor just put down the champagne.','Echt? Floor zette net de champagne neer.'),
   L('Niels paused his game for this.','Niels heeft hiervoor zijn game gepauzeerd.'),
   L('Okay. We understand. We will miss you, honestly.','Oké. We begrijpen het. We gaan je missen, echt waar.'),
 ];
-const DODGE = [L('Nice try.','Goed geprobeerd.'), L('Too slow!','Te traag!'), L('Okay, okay. You can click me now.','Oké, oké. Je mag nu klikken.')];
 
 // Storyline tab. Each chapter: [when, title, text, 1 = still to come]
 const STORY = [
@@ -606,7 +622,9 @@ const UI = {
   changingNotice: L(w => `You're changing the answer you sent${w ? ` on ${w}` : ''}. Nothing changes until you save.`, w => `Je past het antwoord aan dat je${w ? ` op ${w}` : ''} stuurde. Er verandert niets tot je opslaat.`),
   keepOld: L('Keep my old answer','Mijn oude antwoord houden'),
   mainQuest: L(r => `Main quest: attend the wedding of Floor and Niels. Your role: <strong>${r}</strong>.`, r => `Hoofdmissie: de bruiloft van Floor en Niels bijwonen. Jouw rol: <strong>${r}</strong>.`),
-  areYouComing: L('Are you coming?','Kom je?'), accept: L('Accept quest','Missie aanvaarden'), decline: L('Decline quest','Missie weigeren'),
+  areYouComing: L('Are you coming?','Kom je?'), accept: L('Yes, I’m coming','Ja, ik kom'), decline: L('No, I can’t make it','Nee, ik kan er niet bij zijn'),
+  acceptSub: L('Quest accepted. See you on the dance floor.','Missie aanvaard. Tot op de dansvloer.'), declineSub: L('We’ll miss you. (Really.)','We gaan je missen. (Echt.)'),
+  partsTitle: L('Your invite includes','Je bent uitgenodigd voor'), partsHint: L('An overview of your invite. Nothing to select here; your answer goes below.','Een overzicht van je uitnodiging. Hier hoef je niets aan te duiden; je antwoord geef je hieronder.'),
   dietPh: L('Vegetarian, no nuts…','Vegetarisch, geen noten…'),
   addSoundtrack: L('Add to the soundtrack','Voeg toe aan de soundtrack'), songPh: L('The song that gets you dancing','Het nummer waarop jij de dansvloer op gaat'),
   memoryLbl: L('Best memory / most nostalgic moment with us','Mooiste herinnering / meest nostalgische moment met ons'),
@@ -614,7 +632,7 @@ const UI = {
   saveNew: L('Save my new answer','Nieuw antwoord opslaan'), sendRsvp: L('Send RSVP','Antwoord versturen'), saving: L('Saving…','Opslaan…'),
   goesStraight: L('Your answer goes straight to Floor and Niels.','Je antwoord gaat rechtstreeks naar Floor en Niels.'),
   excellent: L('Excellent choice. +100 XP.','Uitstekende keuze. +100 XP.'),
-  pickFirst: L('Pick an answer first. (Hint: the left one.)','Kies eerst een antwoord. (Hint: het linkse.)'),
+  pickFirst: L('Pick an answer first. (Hint: the first one.)','Kies eerst een antwoord. (Hint: het eerste.)'),
   notSaved: L("Your answer wasn't saved: the RSVP server didn't respond. Check your connection and try again.",'Je antwoord is niet opgeslagen: de server reageerde niet. Controleer je verbinding en probeer opnieuw.'),
   achUpdated: L('Answer updated','Antwoord aangepast'), achConfirmed: L('Confirmed wedding guest','Bevestigde trouwgast'), achHonest: L('Honest answer','Eerlijk antwoord'),
   achWelcome: L('Welcome back','Welkom terug'), achP34: L('Players 3 and 4 have joined','Spelers 3 en 4 doen mee'), achP3: L('Player 3 has joined','Speler 3 doet mee'),
@@ -638,12 +656,12 @@ const GUESTS = {
 
 /* ================= STATIC PANELS ================= */
 function renderStatic(){
-  $('#objectives').innerHTML = OBJECTIVES.map(([ti,d,c]) => `<li><span class="box"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div>${tx(c) ? `<span class="chip">${tx(c)}</span>` : '<span></span>'}</li>`).join('');
+  $('#objectives').innerHTML = OBJECTIVES.map(([ti,d,c]) => `<li><span class="pin" aria-hidden="true"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div>${tx(c) ? `<span class="chip">${tx(c)}</span>` : '<span></span>'}</li>`).join('');
   $('#phases').innerHTML = PHASES.map(([ti,b,p]) => `<div class="phase"><time>${ti}</time><div><b>${tx(b)}</b><p>${tx(p)}</p></div></div>`).join('');
   $('#achList').innerHTML = ACHIEVEMENTS.map(([ti,d,ok]) => `<li><span class="box ${ok?'done':''}"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div><span class="chip" style="${ok?'':'opacity:.5'}">${ok ? t('unlocked') : t('locked')}</span></li>`).join('');
   $('#storyList').innerHTML = STORY.map(([w,ti,p,soon]) => `<li class="${soon?'soon':''}"><span class="when">${tx(w)}</span><b>${tx(ti)}</b><p>${tx(p)}</p></li>`).join('');
   $('#worlds').innerHTML = WORLDS.map(([y,pl,soon],i) => `<div class="world ${soon?'soon':''}"><small>${t('world')} ${i+1} · ${y}</small><b>${tx(pl)}</b></div>`).join('');
-  $('#squad').innerHTML = SQUAD.map(([ti,p]) => `<li><span class="box done"></span><div><b>${tx(ti)}</b><p>${tx(p)}</p></div><span></span></li>`).join('');
+  $('#squad').innerHTML = SQUAD.map(([ti,p]) => `<li><span class="pin" aria-hidden="true"></span><div><b>${tx(ti)}</b><p>${tx(p)}</p></div><span></span></li>`).join('');
   $('#team').innerHTML = TEAM.map(([n,p]) => `<div><b>${n}</b><p>${tx(p)}</p></div>`).join('');
 }
 renderStatic();
@@ -983,7 +1001,11 @@ function complimentHTML(g){
   const c = String(g.compliment || '').trim();
   return c ? `<div class="compliment"><div class="kicker">${t('fromUs')}</div><p>${esc(c)}</p></div>` : '';
 }
-const partsHTML = g => `<div class="parts">${PARTS.map(([id,n,d]) => { const on = g.parts.includes(id); return `<div class="part ${on?'on':'off'}"><b>${tx(n)}</b><small>${on ? tx(d) : t('notOnInvite')}</small></div>`; }).join('')}</div>`;
+// Read-only overview of the parts of the day on this invite (nothing to select here).
+const partsHTML = g => `<div class="parts" role="list" aria-label="${t('partsTitle')}">
+  <div class="parts-head"><b>${t('partsTitle')}</b><span>${t('partsHint')}</span></div>
+  ${PARTS.map(([id,n,d]) => { const on = g.parts.includes(id); return `<div class="part ${on?'on':'off'}" role="listitem"><span class="ic" aria-hidden="true">${on ? '✓' : '–'}</span><b>${tx(n)}</b><small>${on ? tx(d) : t('notOnInvite')}</small></div>`; }).join('')}
+</div>`;
 function summaryHTML(r){
   const rows = [[t('coming'), r.attending === 'yes' ? t('yesAccepted') : t('noSadly')]];
   if (r.attending === 'yes') rows.push([t('playersLbl'), r.people]);
@@ -1025,10 +1047,12 @@ function renderInvite(){
     <p>${t('mainQuest', esc(g.role || t('roleFallback')))}</p>
     ${partsHTML(g)}
     <form id="rsvp" novalidate style="display:grid;gap:16px">
-      <div class="field"><label>${t('areYouComing')}</label>
-        <div class="choice"><button type="button" class="btn alt" id="yes" aria-pressed="false">${t('accept')}</button><button type="button" class="btn alt" id="no" aria-pressed="false">${t('decline')}</button></div>
-        <p class="guilt" id="guilt" aria-live="polite"></p></div>
-      <div class="two">
+      <fieldset class="field choice">
+        <legend>${t('areYouComing')}</legend>
+        <label class="opt"><input type="radio" name="att" value="yes" id="yes"><span class="dot" aria-hidden="true"></span><span><b>${t('accept')}</b><small>${t('acceptSub')}</small></span></label>
+        <label class="opt"><input type="radio" name="att" value="no" id="no"><span class="dot" aria-hidden="true"></span><span><b>${t('decline')}</b><small>${t('declineSub')}</small></span></label>
+        <p class="guilt" id="guilt" aria-live="polite"></p></fieldset>
+      <div class="two" id="ifYes">
         <div class="field"><label for="r-n">${t('playersLbl')}</label><select id="r-n">${Array.from({length:g.n},(_,i) => `<option value="${i+1}" ${i+1===g.n?'selected':''}>${i+1}</option>`).join('')}</select></div>
         <div class="field"><label for="r-diet">${t('diet')}</label><input id="r-diet" placeholder="${t('dietPh')}"></div>
       </div>
@@ -1041,30 +1065,21 @@ function renderInvite(){
 }
 function wireRsvp(prev){
   const yes = $('#yes'), no = $('#no'), guilt = $('#guilt');
-  let tries = 0, dodges = 0; state.answer = null;
-  const choose = v => { state.answer = v; yes.setAttribute('aria-pressed', v === 'yes'); no.setAttribute('aria-pressed', v === 'no'); };
+  let tries = 0; state.answer = null;
+  const choose = (v, quiet) => {
+    state.answer = v; yes.checked = v === 'yes'; no.checked = v === 'no';
+    $('#ifYes').hidden = v === 'no';                    // guests and diet only matter when coming
+    if (quiet) return;
+    if (v === 'yes'){ guilt.textContent = t('excellent'); burst(50); }
+    else guilt.textContent = tx(GUILT[tries++ % GUILT.length]);   // the joke: a little guilt trip, but "no" is accepted straight away
+  };
   if (prev){   // pre-fill with what they sent before (values set as text, never as HTML)
-    choose(prev.attending);
-    if (prev.attending === 'no'){ tries = GUILT.length-1; dodges = 3; }
+    choose(prev.attending, true);
     if (prev.people && $(`#r-n option[value="${Number(prev.people)}"]`)) $('#r-n').value = String(Number(prev.people));
     $('#r-diet').value = prev.diet || ''; $('#r-song').value = prev.song || ''; $('#r-adv').value = prev.advice || '';
   }
-  yes.addEventListener('click', () => { choose('yes'); guilt.textContent = t('excellent'); yes.style.transform = ''; no.style.transform = ''; dx = 0; burst(50); });
-  // The joke: "Decline" slides away from the mouse a few times. It only moves sideways within the free
-  // space of its own row, so it never lands on top of "Accept" or outside the panel.
-  let dx = 0;
-  no.addEventListener('pointerenter', e => {
-    if (e.pointerType !== 'mouse' || reduce || dodges >= 3 || state.answer === 'no') return;
-    const room = no.parentElement.clientWidth - (no.offsetLeft + no.offsetWidth);   // free space to its right
-    if (room < 60) return;                                                          // narrow screen: no dodging
-    dx = dx > room/2 ? Math.round(Math.random()*room*.2) : Math.round(room*(.6 + Math.random()*.4));
-    no.style.transform = `translateX(${dx}px)`;
-    guilt.textContent = tx(DODGE[dodges++]);
-  });
-  no.addEventListener('click', () => {
-    if (tries < GUILT.length-1){ guilt.textContent = tx(GUILT[tries++]); yes.style.transform = `scale(${1+tries*.1})`; no.style.transform = `translateX(${dx + Math.round(yes.offsetWidth*tries*.1)}px)`; return; }
-    guilt.textContent = tx(GUILT[GUILT.length-1]); yes.style.transform = ''; no.style.transform = ''; dx = 0; choose('no');
-  });
+  yes.addEventListener('change', () => choose('yes'));
+  no.addEventListener('change', () => choose('no'));
   $('#rsvp').addEventListener('submit', async e => {
     e.preventDefault();
     if (!state.answer){ guilt.textContent = t('pickFirst'); return; }
@@ -1211,7 +1226,7 @@ function applyLang(lang, save){
     if (draft && $('#rsvp')){
       $('#r-n').value = draft.n; $('#r-diet').value = draft.diet; $('#r-song').value = draft.song; $('#r-adv').value = draft.adv;
       state.answer = draft.answer;
-      $('#yes').setAttribute('aria-pressed', draft.answer === 'yes'); $('#no').setAttribute('aria-pressed', draft.answer === 'no');
+      $('#yes').checked = draft.answer === 'yes'; $('#no').checked = draft.answer === 'no'; $('#ifYes').hidden = draft.answer === 'no';
     }
     $('#p-invite').scrollTop = scroll;
   }

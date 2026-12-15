@@ -255,6 +255,11 @@ ol.obj,ul.obj{margin:0;padding:0}
 /* ---------- modal: who's playing ---------- */
 #signin{position:fixed;inset:0;z-index:40;background:rgba(20,9,6,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;transition:opacity .3s}
 .who{width:min(640px,100%);display:grid;gap:22px;text-align:center}
+/* phones: while typing the code, drop the big profile cards so the field and button stay above the keyboard */
+#signin.typing{place-items:start center;overflow-y:auto;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+#signin.typing .profiles{display:none}
+#signin.typing .who{gap:14px}
+#signin.typing .who h2{font-size:32px}
 .who h2{font-size:clamp(40px,8vw,64px)}
 .profiles{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .prof{width:120px;display:grid;gap:8px;justify-items:center;font:800 16px/1.1 var(--f-game);text-transform:uppercase;letter-spacing:.04em}
@@ -1157,7 +1162,18 @@ function openSignin(){
   if (state.guest){ signOut(); return; }
   $('#signin').classList.remove('hide'); $('#err').textContent = ''; setTimeout(() => $('#code').focus(), 50);
 }
-function closeSignin(){ $('#signin').classList.add('hide'); }
+function closeSignin(){ const si = $('#signin'); si.classList.add('hide'); si.classList.remove('typing'); }
+// Phones: the on-screen keyboard covers the bottom of the screen. Keep the sign-in window inside the part that
+// is still visible (the "visual viewport"), and switch to the compact layout as soon as they tap the code field.
+// (It stays compact until the window closes, so the Sign in button doesn't jump away just as they tap it.)
+if (touch){
+  for (const ev of ['focus', 'touchstart', 'input']) $('#code').addEventListener(ev, () => $('#signin').classList.add('typing'), { passive:true });
+  const vv = window.visualViewport;
+  if (vv){
+    const fit = () => { const si = $('#signin'); si.style.top = vv.offsetTop + 'px'; si.style.height = vv.height + 'px'; si.style.bottom = 'auto'; };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+  }
+}
 /* RSVP server: a Google Apps Script web app on top of the RSVP spreadsheet */
 const API = 'https://script.google.com/macros/s/AKfycbycTpDD293Kc_Pf6DxWhLwMmzL3zVoxDbXHMl9YjtEEdh-AKYaLerTWsOi12DD4ouWC/exec';
 async function api(method, data){

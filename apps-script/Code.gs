@@ -3,8 +3,9 @@
 // The script can only touch THIS spreadsheet (@OnlyCurrentDoc above).
 //
 // Tabs (columns are found by their header name, so order doesn't matter; case doesn't matter):
-//   Guests: code | names | max_people | ceremony | reception | dinner | party | role | compliment
+//   Guests: code | names | max_people | ceremony | reception | dinner | party | role | compliment | message_niels | message_floor
 //           ceremony..party: a checkbox, or x / yes / ja. compliment: optional personal message.
+//           message_niels / message_floor: optional; shown in Niels's / Floor's speech bubble for this guest.
 //   RSVPs:  timestamp | code | names | attending | people | diet | song | advice   (one row per invite)
 //   Log:    created automatically; one row for every answer ever sent, so nothing is lost.
 //
@@ -19,6 +20,7 @@ const GUEST_COLS = {
   code: ['code'], names: ['names', 'name'], max: ['max_people', 'max', 'people'],
   ceremony: ['ceremony'], reception: ['reception'], dinner: ['dinner'], party: ['party'],
   role: ['role'], compliment: ['compliment', 'message'],
+  sayNiels: ['message_niels', 'message niels'], sayFloor: ['message_floor', 'message floor'],
 };
 const PARTS = [['ceremony', 'Ceremony'], ['reception', 'Reception'], ['dinner', 'Dinner'], ['party', 'Party']];
 const RSVP_HEAD = ['timestamp', 'code', 'names', 'attending', 'people', 'diet', 'song', 'advice'];
@@ -59,6 +61,8 @@ function findGuest(code) {
   };
   const compliment = String(get('compliment') || '').trim();
   if (compliment) guest.compliment = compliment;   // only sent when you filled it in
+  const sayNiels = String(get('sayNiels') || '').trim(), sayFloor = String(get('sayFloor') || '').trim();
+  if (sayNiels || sayFloor) guest.says = { niels: sayNiels, floor: sayFloor };
   return guest;
 }
 

@@ -629,8 +629,6 @@ const UI = {
   loadingFloor: L('Loading the dance floor…','Dansvloer laden…'),
   questNew: L('New quest','Nieuwe missie'), questOpen: L('Open your invite','Open je uitnodiging'),
   tapHint: L('Tap Niels or Floor to get to know them','Tik op Niels of Floor om ze te leren kennen'),
-  msgHint: L((n = '') => `${n} ${n.includes('&') ? 'have' : 'has'} a message for you. Tap to read it!`, (n = '') => `${n} ${n.includes('&') ? 'hebben' : 'heeft'} een berichtje voor je. Tik om te lezen!`),
-  msgFor: L(n => `${n} says`, n => `${n} zegt`),
   tipHover: L('Tip: hover a character to inspect them.','Tip: ga met je muis over een personage om het te bekijken.'),
   pressKey: L('Press any key','Druk op een toets'), tapStart: L('Tap to start','Tik om te starten'),
   achUnlocked: L('Achievement unlocked','Prestatie ontgrendeld'), hasSignedIn: L('has signed in','is aangemeld'),
@@ -896,6 +894,7 @@ addEventListener('resize', () => retarget(true));
 const SAY = { niels:$('#say-niels'), floor:$('#say-floor') };
 function placeSays(){
   const hint = $('#tapHint'), W = innerWidth;
+  const panel = state.tab !== 'duo' && $('#p-' + state.tab), right = panel ? Math.min(W, panel.getBoundingClientRect().left) : W;
   const top = Math.max($('#tabs').getBoundingClientRect().bottom, hint.classList.contains('off') ? 0 : hint.getBoundingClientRect().bottom) + 10;
   for (const who in SAY){
     const b = SAY[who], c = chars[who];
@@ -903,7 +902,7 @@ function placeSays(){
     const r = c.el.getBoundingClientRect();
     const hx = r.left + r.width/2, hy = r.top + r.height*.02;              // just above the head
     const w = b.offsetWidth, h = b.offsetHeight;
-    const x = Math.max(12, Math.min(W - 12 - w, hx - w/2));
+    const x = Math.max(12, Math.min(right - 12 - w, hx - w/2));
     const y = Math.max(top, hy - h - 10);                                  // never under the top menu
     b.style.left = x + 'px'; b.style.top = y + 'px';
     b.style.setProperty('--tail', Math.max(18, Math.min(w - 18, hx - x)) + 'px');
@@ -921,27 +920,27 @@ function say(who, text, ms, isMsg){
   b._t = setTimeout(() => { b.classList.add('out'); b.classList.remove('on'); }, ms);
 }
 const readMs = text => Math.min(12000, 2500 + text.length * 55);          // long enough to read
-function hush(){ for (const who in SAY){ clearTimeout(SAY[who]._t); SAY[who].classList.remove('on'); } clearTimeout(greetT); }
-let greetT = 0;
+function hush(){ for (const who in SAY){ clearTimeout(SAY[who]._t); SAY[who].classList.remove('on'); } greetT.forEach(clearTimeout); greetT = []; }
+let greetT = [];
 function emote(who){
   const c = chars[who]; if (!c) return;
   const b = c.el.querySelector('.body'); b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
-  const m = touch ? '' : personal(who);
-  if (touch && personal(who) && state.guest){ (state.guest.read = state.guest.read || {})[who] = true; }
+  const m = !touch && state.tab === 'invite' ? personal(who) : '';   // personal messages: Invite tab, computer only
   if (m) say(who, m, readMs(m), true); else say(who, TRAITS[who].emote, 2200);
 }
-// First time a signed-in guest sees the Floor & Niels tab: Niels says his message, then Floor hers.
+// Computer: when a signed-in guest opens the Invite tab, Niels says his message in the background, then Floor hers.
+// Once per sign-in. (Phones: no messages; the invite panel covers the characters there.)
 function greet(){
   const g = state.guest; if (touch || !g || g.greeted || !g.says) return;
-  if (document.querySelector('#ach:not(.hide), #toast:not(.hide)')){ clearTimeout(greetT); greetT = setTimeout(greet, 500); return; }
-  g.greeted = true;
+  if (document.querySelector('#ach:not(.hide), #toast:not(.hide)')){ greetT.push(setTimeout(greet, 500)); return; }   // wait for the popups
   const order = ['niels','floor'].filter(personal);
   let wait = 600;
   for (const who of order){
     const m = personal(who), at = wait;
-    greetT = setTimeout(() => { if (state.tab === 'duo' && !state.focus) emote(who); }, at);
+    greetT.push(setTimeout(() => { if (state.tab === 'invite') emote(who); }, at));
     wait += readMs(m) + 400;
   }
+  greetT.push(setTimeout(() => { g.greeted = true; }, wait));   // done: not again this visit (left early? it plays again next time)
 }
 function cheer(){ for (const who of ['niels','floor']) emote(who); document.querySelectorAll('.guest').forEach(g => { g.classList.remove('hop'); void g.offsetWidth; g.classList.add('hop'); }); }
 function addGuests(g){
@@ -1055,8 +1054,8 @@ function setFocus(who, src){
   retarget(false);
 }
 function traitsHTML(who){
-  const d = TRAITS[who], m = touch ? personal(who) : '';
-  return (m ? `<div class="compliment"><div class="kicker">${t('msgFor', d.name)}</div><p>${esc(m)}</p></div>` : '') + `
+  const d = TRAITS[who];
+  return `
     <div><div class="cls"><h2>${d.name}</h2><span class="lvl">${tx(d.lvl)}</span></div>
     <div class="kicker" style="font:800 15px/1.2 var(--f-game);letter-spacing:.08em;color:var(--copper);text-transform:uppercase;margin-top:4px">${t('cls')}: ${tx(d.cls)}</div>
     <p class="sub">${tx(d.sub)}</p></div>
@@ -1081,7 +1080,7 @@ function setTab(tab){
   for (const p of ['story','invite','brief','progress']) $('#p-'+p).classList.toggle('hide', p !== tab);
   if (tab === 'invite') renderInvite();
   updateQuest();
-  if (duo) greet(); else hush();
+  hush(); if (tab === 'invite') greet();
   if (tab === 'progress'){ $('#pbar').style.width = '0'; $('#pct').textContent = '0%'; requestAnimationFrame(() => { $('#pbar').style.transition = 'width 1.2s cubic-bezier(.2,1,.4,1)'; $('#pbar').style.width = pct + '%'; countUp($('#pct'), pct); }); }
   retarget(false);
 }
@@ -1391,7 +1390,6 @@ function applyLang(lang, save){
   document.documentElement.lang = lang;
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
-  if (typeof updateQuest === 'function') updateQuest();   // fills in the names in the phone message hint
   document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
   document.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', t(el.dataset.i18nTitle)));
   renderStatic();
@@ -1435,11 +1433,7 @@ function updateQuest(){
   const home = state.started && state.tab === 'duo' && !state.focus, onDuo = state.started && state.tab === 'duo';
   document.body.classList.toggle('guestless', state.started && !state.guest);
   $('#quest').classList.toggle('off', !(questReady && (touch ? home : onDuo) && !state.guest));
-  const unread = ['niels','floor'].filter(w => personal(w) && !(state.guest.read || {})[w]).map(w => TRAITS[w].name);
-  const hint = $('#tapHint');
-  if (unread.length){ hint.dataset.i18n = 'msgHint'; hint.textContent = t('msgHint', unread.join(' & ')); }
-  else if (hint.dataset.i18n !== 'tapHint'){ hint.dataset.i18n = 'tapHint'; hint.textContent = t('tapHint'); }
-  hint.classList.toggle('off', !(touch && home && (!tapSeen || unread.length)));
+  $('#tapHint').classList.toggle('off', !(touch && home && !tapSeen));
   if (touch && state.focus && !tapSeen){ tapSeen = true; try { localStorage.setItem('tapSeen','1'); } catch(e){} }
 }
 $('#quest').addEventListener('click', openSignin);

@@ -184,19 +184,34 @@ body.f-niels #nNiels{transform:translateY(-34vh) scale(.6);transform-origin:left
 #objectives a{color:var(--copper);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 #objectives a:hover{color:var(--ink)}
 ol.obj,ul.obj{margin:0;padding:0}
-.story{list-style:none;margin:0;padding:0 0 0 26px;position:relative;display:grid;gap:20px}
-.story::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--copper),rgba(224,120,78,.15))}
-.story li{position:relative}
-.story li::before{content:"";position:absolute;left:-25px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--copper);box-shadow:0 0 0 4px rgba(224,120,78,.2)}
-.story li.soon::before{background:var(--night);border:2px solid var(--copper);box-shadow:none;width:8px;height:8px}
-.story .when{font:800 13px/1 var(--f-game);letter-spacing:.12em;text-transform:uppercase;color:var(--peach)}
-.story b{display:block;font:800 20px/1.15 var(--f-game);letter-spacing:.03em;text-transform:uppercase;margin:5px 0 6px}
-.story p{font-size:15px;color:var(--mute)}
+.ach-hint{font-size:14px;color:var(--mute);margin-top:-4px}
+.ach .ach-t{all:unset;display:block;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent}
+.ach .ach-t:focus-visible{outline:2px solid var(--copper);outline-offset:4px;border-radius:4px}
+.ach .ach-t:hover b{color:var(--peach)}
+.ach .more{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:800 12px/1 var(--f-game);letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
+.ach .more i{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .3s}
+.ach li.open .more i{transform:translateY(1px) rotate(225deg)}
+.tale{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.tale>div{overflow:hidden;display:grid;gap:14px;padding-left:16px;border-left:2px solid rgba(224,120,78,.35);margin-left:2px}
+.ach li.open .tale{grid-template-rows:1fr}
+.ach li.open .tale>div{margin-top:12px;padding-bottom:2px}
+.tale .when{font:800 13px/1 var(--f-game);letter-spacing:.12em;text-transform:uppercase;color:var(--peach)}
+.tale b{display:block;font:800 17px/1.15 var(--f-game);letter-spacing:.03em;text-transform:uppercase;margin:5px 0 6px}
+.tale p{font-size:15px;color:var(--mute)}
 .worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.world{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(235,207,196,.05);display:grid;gap:6px}
+/* Worlds: plain labels on a map line, no boxes, so they don't read as buttons */
+.worlds{gap:14px 18px}
+.world{position:relative;padding:0 0 0 18px;display:grid;gap:4px}
+.world::before{content:"";position:absolute;left:0;top:3px;width:8px;height:8px;border-radius:50%;background:var(--copper);box-shadow:0 0 0 3px rgba(224,120,78,.18)}
 .world small{font:800 12px/1 var(--f-game);letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
 .world b{font:800 17px/1.15 var(--f-game);letter-spacing:.03em;text-transform:uppercase}
-.world.soon{border-style:dashed;opacity:.7}
+.world.soon{opacity:.6}
+.world.soon::before{background:transparent;border:2px dashed var(--copper);box-shadow:none;width:6px;height:6px}
+/* Status text on milestones and side quests: plain text with a tick, no outline, so it reads as a label */
+.status{font:800 11px/1 var(--f-game);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap;margin-top:5px;display:inline-flex;align-items:center;gap:5px;cursor:default;user-select:none}
+.status.ok{color:var(--copper)}
+.status.ok::before{content:"✓";font-size:13px}
+.status:not(.ok)::before{content:"";width:7px;height:7px;border:1.5px solid currentColor;border-radius:50%}
 .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .team div{border-left:3px solid var(--copper);padding:4px 0 4px 12px}
 .team b{display:block;font:800 22px/1.1 var(--f-game);text-transform:uppercase;margin-bottom:4px}
@@ -370,8 +385,7 @@ ol.obj,ul.obj{margin:0;padding:0}
     <button class="t on" data-tab="duo" role="tab">Floor &amp; Niels</button>
     <button class="t" data-tab="invite" role="tab" data-i18n="tabInvite">Invite</button>
     <button class="t" data-tab="brief" role="tab" data-i18n="tabBrief">Brief</button>
-    <button class="t" data-tab="progress" role="tab" data-i18n="tabProgress">Progress</button>
-    <button class="t" data-tab="story" role="tab" data-i18n="tabStory">Storyline</button>
+    <button class="t" data-tab="progress" role="tab" data-i18n="tabStory">Storyline</button>
   </div>
   <kbd>E</kbd>
 </header>
@@ -382,17 +396,6 @@ ol.obj,ul.obj{margin:0;padding:0}
 <aside id="traits" class="r hide" aria-live="polite"></aside>
 
 <!-- ================= PANELS ================= -->
-<section class="panel hide" id="p-story" aria-label="Our story" data-i18n-aria="ariaStory">
-  <div><div class="kicker" data-i18n="storyKicker">Story mode</div><h2 data-i18n="storyTitle">How it started</h2></div>
-  <p data-i18n="storyIntro">Previously on Floor &amp; Niels…</p>
-  <ol class="story" id="storyList"></ol>
-  <div><div class="kicker" data-i18n="worldsKicker">Worlds explored</div></div>
-  <div class="worlds" id="worlds"></div>
-  <div><div class="kicker" data-i18n="squadKicker">Multiplayer events</div></div>
-  <ul class="obj" id="squad"></ul>
-  <div><div class="kicker" data-i18n="teamKicker">The co-op team</div></div>
-  <div class="team" id="team"></div>
-</section>
 
 <section class="panel hide" id="p-invite" aria-label="Your invite" data-i18n-aria="ariaInvite"></section>
 
@@ -404,11 +407,18 @@ ol.obj,ul.obj{margin:0;padding:0}
   <div id="phases"></div>
 </section>
 
-<section class="panel hide" id="p-progress" aria-label="Wedding progress" data-i18n-aria="ariaProgress">
+<section class="panel hide" id="p-progress" aria-label="Our story" data-i18n-aria="ariaStory">
   <div><div class="kicker" data-i18n="progKicker">Campaign progress</div><h2 data-i18n="progTitle">Road to the altar</h2></div>
   <div style="display:flex;align-items:end;gap:14px"><span class="big" id="pct">0%</span><span class="sub" style="padding-bottom:8px" data-i18n="progSub">complete. Main quest still running.</span></div>
   <div class="bar"><i id="pbar" style="width:0"></i></div>
-  <ul class="obj" id="achList"></ul>
+  <p class="ach-hint" id="achHint"></p>
+  <ul class="obj ach" id="achList"></ul>
+  <div><div class="kicker" id="worldsKicker">Worlds explored</div></div>
+  <div class="worlds" id="worlds"></div>
+  <div><div class="kicker" data-i18n="squadKicker">Side quests</div></div>
+  <ul class="obj" id="squad"></ul>
+  <div><div class="kicker" data-i18n="teamKicker">The co-op team</div></div>
+  <div class="team" id="team"></div>
 </section>
 
 <div id="statbar" class="hud hide">
@@ -546,13 +556,13 @@ const PHASES = [
   ['21:00', L('Dance party','Dansfeest'), L('Your song request comes back to haunt you.','Je verzoeknummer komt je achtervolgen.')],
   ['03:00', L('Credits roll','Aftiteling'), L('Taxi, bed, glass of water.','Taxi, bed, glas water.')],
 ];
-const ACHIEVEMENTS = [   // [title, text, 1 = unlocked]
-  [L('Player 2 has joined','Speler 2 doet mee'), L('Met each other.','Elkaar leren kennen.'), 1],
-  [L('Co-op mode unlocked','Co-opmodus ontgrendeld'), L('Moved in together. Survived IKEA. Bought a teddy bear.','Samen gaan wonen. IKEA overleefd. Een teddybeer gekocht.'), 1],
-  [L('The question','De vraag'), L('Proposal. Said yes.','Aanzoek. Ja gezegd.'), 1],
+const ACHIEVEMENTS = [   // [title, text, 1 = unlocked, story chapters behind it (numbers in STORY, counting from 0)]
+  [L('Player 2 has joined','Speler 2 doet mee'), L('Met each other.','Elkaar leren kennen.'), 1, [0]],
+  [L('Co-op mode unlocked','Co-opmodus ontgrendeld'), L('Moved in together. Survived IKEA. Bought a teddy bear.','Samen gaan wonen. IKEA overleefd. Een teddybeer gekocht.'), 1, [1,2,3]],
+  [L('The question','De vraag'), L('Proposal. Said yes.','Aanzoek. Ja gezegd.'), 1, [4]],
   [L('Venue secured','Locatie veiliggesteld'), L('Contract signed.','Contract getekend.'), 1],
   [L('Invites sent','Uitnodigingen verstuurd'), L('Paper invites are in the post.','De papieren uitnodigingen zijn op de post.'), 1],
-  [L('Final boss','Eindbaas'), L('The wedding day itself.','De trouwdag zelf.'), 0],
+  [L('Final boss','Eindbaas'), L('The wedding day itself.','De trouwdag zelf.'), 0, [5]],
 ];
 const TIPS = [
   L('Tip: The bar opens right after the vows.','Tip: de bar gaat open meteen na het jawoord.'),
@@ -576,14 +586,14 @@ const STORY = [
    L('A weekday evening in the middle of COVID. The student bar of the economics faculty only had chairs, because dancing wasn’t allowed. Niels was passing by on his way home when old classmates pulled him in. Floor came in as “a friend of” and sat down next to him. After fifteen minutes the bar had to close, but the spark was there. She added him on Facebook, he sent the first message.',
      'Een weekavond midden in de coronatijd. In het studentencafé van de faculteit economie stonden enkel stoelen, want dansen mocht niet. Niels kwam voorbij op weg naar huis toen oude studiegenoten hem naar binnen haalden. Floor kwam binnen als “een vriendin van” en ging naast hem zitten. Na een kwartier moest het café dicht, maar de vonk was er. Zij voegde hem toe op Facebook, hij stuurde het eerste berichtje.')],
   [L('2020 – 2023','2020 – 2023'), L('Chapter 2 · The house in Leuven','Hoofdstuk 2 · Het huis in Leuven'),
-   L('Niels lived with friends in a co-house in Leuven. Floor loved coming over, so often that she became the unofficial extra housemate.',
-     'Niels woonde met vrienden in een cohousing in Leuven. Floor kwam er maar al te graag, zo vaak dat ze er de onofficiële extra huisgenote werd.')],
+   L('Niels lived with friends in a co-house in Leuven. Floor loved coming over, so often that she became an unofficial extra housemate.',
+     'Niels woonde met vrienden in een cohousing in Leuven. Floor kwam er maar al te graag, zo vaak dat ze er een onofficiële extra huisgenote werd.')],
   [L('Oct 2022','okt 2022'), L('Chapter 3 · Floor starts working','Hoofdstuk 3 · Floor gaat werken'),
    L('Floor started working. Both of them at work now: time for the next step.',
      'Floor begon te werken. Allebei aan de slag: tijd voor de volgende stap.')],
   [L('Dec 2022 – Apr 2023','dec 2022 – apr 2023'), L('Chapter 4 · Moving in together','Hoofdstuk 4 · Samenwonen'),
-   L('In December the house hunt began. They found their home in Mechelen and moved in in April 2023. IKEA was survived. A teddy bear was adopted.',
-     'In december begon de zoektocht naar een huis. Ze vonden hun thuis in Mechelen en verhuisden in april 2023. IKEA werd overleefd. Er werd een teddybeer geadopteerd.')],
+   L('In December the house hunt began. They found their home in Mechelen and moved in in April 2023. IKEA was survived.',
+     'In december begon de zoektocht naar een huis. Ze vonden hun thuis in Mechelen en verhuisden in april 2023. IKEA werd overleefd.')],
   [L('Nov 2024 – Sep 2025','nov 2024 – sep 2025'), L('Chapter 5 · The proposal','Hoofdstuk 5 · Het aanzoek'),
    L('For ten months, Niels secretly built a website for Floor, writing every line of code himself. She had to beat game after game, full of inside jokes and plot twists, to unlock one final location: the Zomertuin in Vrijbroekpark, Mechelen. Niels was waiting there. She said yes.',
      'Tien maanden lang bouwde Niels in het geheim een website voor Floor, en schreef hij elke lijn code zelf. Ze moest spel na spel uitspelen, vol inside jokes en plotwendingen, om één laatste locatie te ontgrendelen: de Zomertuin in het Vrijbroekpark in Mechelen. Daar stond Niels te wachten. Ze zei ja.')],
@@ -601,8 +611,8 @@ const WORLDS = [
   ['2027', L('Honeymoon: ???','Huwelijksreis: ???'), 1],
 ];
 const SQUAD = [
-  [L('Ski trips','Skireizen'), L('2024 and 2025 with a big group of friends, both times to Champagny in La Plagne.','2024 en 2025 met een grote vriendengroep, beide keren naar Champagny in La Plagne.')],
-  [L('Summer camping','Zomerkamping'), L('Every summer, the same squad goes camping. Annual event, attendance mandatory.','Elke zomer trekt diezelfde bende op kampeertrip. Jaarlijks event, aanwezigheid verplicht.')],
+  [L('Ski trips','Skireizen'), L('2024 and 2025 with a big group of friends, both times to Champagny in La Plagne.','2024 en 2025 met een grote vriendengroep, beide keren naar Champagny in La Plagne.'), L('2× cleared','2× gehaald')],
+  [L('Summer camping','Zomerkamping'), L('Every summer, the same squad goes camping. Annual event, attendance mandatory.','Elke zomer trekt diezelfde bende op kampeertrip. Jaarlijks event, aanwezigheid verplicht.'), L('Yearly','Jaarlijks')],
 ];
 const TEAM = [
   ['Niels', L('Nerd, gamer and now and then a workaholic. Still drops everything for a good evening with friends.','Nerd, gamer en af en toe een workaholic. Laat toch alles vallen voor een goede avond met vrienden.')],
@@ -613,11 +623,13 @@ const TEAM = [
 const UI = {
   artErr: L("The illustration didn't load.", 'De illustratie kon niet laden.'),
   tabStory: L('Storyline','Verhaal'), ariaStory: L('Our story','Ons verhaal'),
-  storyKicker: L('Story mode','Verhaalmodus'), storyTitle: L('How it started','Hoe het begon'), storyIntro: L('Previously on Floor &amp; Niels…','Eerder in Floor &amp; Niels…'),
-  worldsKicker: L('Worlds explored','Ontdekte werelden'), world: L('World','Wereld'), comingSoon: L('Coming soon','Binnenkort'),
-  squadKicker: L('Multiplayer events','Multiplayer-events'), teamKicker: L('The co-op team','Het co-opteam'),
-  tabInvite: L('Invite','Uitnodiging'), tabBrief: L('Brief','Info'), tabProgress: L('Progress','Voortgang'),
-  ariaInvite: L('Your invite','Je uitnodiging'), ariaBrief: L('Practical information','Praktische info'), ariaProgress: L('Wedding progress','Voortgang van de bruiloft'),
+  worldsKicker: L((n, all) => `Worlds explored · ${n}/${all}`, (n, all) => `Ontdekte werelden · ${n}/${all}`), world: L('World','Wereld'), comingSoon: L('Coming soon','Binnenkort'),
+  squadKicker: L('Side quests · multiplayer','Side quests · multiplayer'),
+  achHint: L('Click a milestone to read the story behind it.','Klik op een mijlpaal om het verhaal erachter te lezen.'),
+  achHintTouch: L('Tap a milestone to read the story behind it.','Tik op een mijlpaal om het verhaal erachter te lezen.'),
+  readStory: L('Story','Verhaal'), teamKicker: L('The co-op team','Het co-opteam'),
+  tabInvite: L('Invite','Uitnodiging'), tabBrief: L('Brief','Info'),
+  ariaInvite: L('Your invite','Je uitnodiging'), ariaBrief: L('Practical information','Praktische info'),
   ariaLang: L('Language','Taal'), ariaStart: L('Press start','Druk op start'),
   briefKicker: L('Mission briefing','Missiebriefing'), briefTitle: L('Operation: I do','Operatie: Ja, ik wil'),
   briefIntro: L('Your objectives for the big day. Intel is still coming in; fields marked TBA unlock later.','Je doelen voor de grote dag. Er komt nog info binnen; velden met “Volgt” worden later ontgrendeld.'),
@@ -703,16 +715,34 @@ const GUESTS = {
 };
 
 /* ================= STATIC PANELS ================= */
+const openAch = new Set();   // milestones whose story is unfolded (kept when switching language)
 function renderStatic(){
   $('#objectives').innerHTML = OBJECTIVES.map(([ti,d,c]) => `<li><span class="pin" aria-hidden="true"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div>${tx(c) ? `<span class="chip">${tx(c)}</span>` : '<span></span>'}</li>`).join('');
   $('#phases').innerHTML = PHASES.map(([ti,b,p]) => `<div class="phase"><time>${ti}</time><div><b>${tx(b)}</b><p>${tx(p)}</p></div></div>`).join('');
-  $('#achList').innerHTML = ACHIEVEMENTS.map(([ti,d,ok]) => `<li><span class="box ${ok?'done':''}"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div><span class="chip" style="${ok?'':'opacity:.5'}">${ok ? t('unlocked') : t('locked')}</span></li>`).join('');
-  $('#storyList').innerHTML = STORY.map(([w,ti,p,soon]) => `<li class="${soon?'soon':''}"><span class="when">${tx(w)}</span><b>${tx(ti)}</b><p>${tx(p)}</p></li>`).join('');
+  $('#achHint').textContent = t(touch ? 'achHintTouch' : 'achHint');
+  $('#achList').innerHTML = ACHIEVEMENTS.map(([ti,d,ok,ch = []], i) => {
+    const chip = `<span class="status ${ok?'ok':''}">${ok ? t('unlocked') : t('locked')}</span>`;
+    if (!ch.length) return `<li><span class="box ${ok?'done':''}"></span><div><b>${tx(ti)}</b><p>${tx(d)}</p></div>${chip}</li>`;
+    const tale = ch.map(k => { const [w,cti,p] = STORY[k]; return `<div class="ch"><span class="when">${tx(w)}</span><b>${tx(cti)}</b><p>${tx(p)}</p></div>`; }).join('');
+    const open = openAch.has(i);
+    return `<li class="has${open?' open':''}"><span class="box ${ok?'done':''}"></span><div>
+      <button class="ach-t" type="button" data-ach="${i}" aria-expanded="${open}" aria-controls="tale${i}"><b>${tx(ti)}</b><p>${tx(d)}</p><span class="more">${t('readStory')} <i aria-hidden="true"></i></span></button>
+      <div class="tale" id="tale${i}"><div>${tale}</div></div></div>${chip}</li>`;
+  }).join('');
+  $('#worldsKicker').textContent = t('worldsKicker', WORLDS.filter(w => !w[2]).length, WORLDS.length);
   $('#worlds').innerHTML = WORLDS.map(([y,pl,soon],i) => `<div class="world ${soon?'soon':''}"><small>${t('world')} ${i+1} · ${y}</small><b>${tx(pl)}</b></div>`).join('');
-  $('#squad').innerHTML = SQUAD.map(([ti,p]) => `<li><span class="pin" aria-hidden="true"></span><div><b>${tx(ti)}</b><p>${tx(p)}</p></div><span></span></li>`).join('');
+  $('#squad').innerHTML = SQUAD.map(([ti,p,c]) => `<li><span class="pin" aria-hidden="true"></span><div><b>${tx(ti)}</b><p>${tx(p)}</p></div><span class="status ok">${tx(c)}</span></li>`).join('');
   $('#team').innerHTML = TEAM.map(([n,p]) => `<div><b>${n}</b><p>${tx(p)}</p></div>`).join('');
 }
 renderStatic();
+$('#achList').addEventListener('click', e => {
+  const b = e.target.closest('.ach-t'); if (!b) return;
+  const i = +b.dataset.ach, li = b.closest('li'), open = !li.classList.contains('open');
+  li.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+  open ? openAch.add(i) : openAch.delete(i);
+  if (open) setTimeout(() => { const p = $('#p-progress'), r = li.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    if (r.bottom > pr.bottom) p.scrollBy({ top: Math.min(r.bottom - pr.bottom + 12, r.top - pr.top - 8), behavior: reduce ? 'auto' : 'smooth' }); }, 360);
+});
 const done = ACHIEVEMENTS.filter(a => a[2]).length, pct = Math.round(done/ACHIEVEMENTS.length*100);
 
 const wedding = new Date(2027, 4, 1, 16, 0);   // ceremony 01/05/2027 16:00 (months count from 0, so 4 = May)
@@ -1088,14 +1118,14 @@ for (const b of document.querySelectorAll('.name')){
 $('#traits').addEventListener('mouseenter', cancelWant);
 
 /* ================= TABS ================= */
-const TABS = ['duo','invite','brief','progress','story'];
+const TABS = ['duo','invite','brief','progress'];
 function setTab(tab){
   state.tab = tab;
   document.querySelectorAll('#tabs .t').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const duo = tab === 'duo';
   document.querySelectorAll('.name').forEach(n => n.classList.toggle('hide', !duo));
   if (!duo){ setFocus(null); }
-  for (const p of ['story','invite','brief','progress']) $('#p-'+p).classList.toggle('hide', p !== tab);
+  for (const p of ['invite','brief','progress']) $('#p-'+p).classList.toggle('hide', p !== tab);
   if (tab === 'invite') renderInvite();
   updateQuest();
   hush(); if (tab === 'invite') greet();

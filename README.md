@@ -26,7 +26,7 @@ The site is bilingual. Visitors get Dutch if their browser prefers Dutch, otherw
 
 All text lives near the top of the script in `site/index.html`:
 
-- **Content** (`TRAITS`, `PARTS`, `OBJECTIVES`, `PHASES`, `ACHIEVEMENTS`, `TIPS`, `GUILT`, and for the Storyline tab `STORY`, `WORLDS`, `SQUAD`, `TEAM`): every text is written as `L('English', 'Nederlands')`, so both languages sit side by side.
+- **Content** (`TRAITS`, `PARTS`, `OBJECTIVES`, `PHASES`, `ACHIEVEMENTS`, `TIPS`, `GUILT`, and for the Storyline tab `STORY`, `WORLDS`, `SQUAD`, `TEAM`; each entry in `ACHIEVEMENTS` lists which `STORY` chapters unfold under it): every text is written as `L('English', 'Nederlands')`, so both languages sit side by side.
 - **Interface text** (`UI`): buttons, labels and messages, same `L('English', 'Nederlands')` format.
 - Avoid a straight apostrophe inside `'…'` (`'Floor's'` breaks the page): use `’` or wrap the text in `"…"`.
 - Guest names, roles and personal messages come from the spreadsheet and are shown as you wrote them.

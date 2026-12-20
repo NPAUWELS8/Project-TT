@@ -34,6 +34,9 @@
 }
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html.modal,html.modal body{overflow:hidden;overscroll-behavior:none}
+html.modal .panel{overflow:hidden}          /* the panel behind the sign-in window stays put */
+#signin{overscroll-behavior:contain}
 body{margin:0;background:var(--night);color:var(--ink);font:16px/1.55 var(--f-body);font-weight:300;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -243,6 +246,11 @@ ol.obj,ul.obj{margin:0;padding:0}
 #ifYes[hidden]{display:none}
 .guilt{min-height:1.5em;color:var(--peach);font-style:italic;font-size:15px}
 .note{font-size:12px;color:var(--mute)}
+.scroll-hint{position:sticky;bottom:8px;justify-self:center;z-index:2;margin-top:-8px;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:0;background:var(--copper);color:var(--night);font:800 14px/1 var(--f-game);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 18px rgba(31,16,12,.45);cursor:pointer;transition:opacity .3s,transform .3s}
+.scroll-hint span{display:inline-block;animation:nudge 1.4s ease-in-out infinite}
+.scroll-hint.off{opacity:0;transform:translateY(10px);pointer-events:none}
+@keyframes nudge{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){ .scroll-hint span{animation:none} }
 .compliment{border:1px solid var(--copper);background:linear-gradient(135deg,rgba(224,120,78,.2),rgba(224,120,78,.04));border-radius:12px;padding:16px 18px;display:grid;gap:8px}
 .compliment p{font-size:18px;line-height:1.5;font-style:italic;white-space:pre-line;overflow-wrap:anywhere}
 .done-badge{display:flex;gap:14px;align-items:center}
@@ -271,6 +279,7 @@ ol.obj,ul.obj{margin:0;padding:0}
 .prof.add .av{border:2px dashed var(--mute);background:transparent;color:var(--copper)}
 .prof small{font:400 12px/1.2 var(--f-body);color:var(--mute);text-transform:none;letter-spacing:0}
 .code{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.code input:focus::placeholder{color:transparent}
 .code input{flex:1 1 220px;max-width:300px;text-align:center;font:800 24px/1 var(--f-game);letter-spacing:.16em;text-transform:uppercase;background:rgba(235,207,196,.08);border:1px solid var(--line);border-radius:8px;padding:12px}
 .demo{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
 .demo button{background:rgba(235,207,196,.1);border:1px dashed var(--line);border-radius:6px;padding:5px 10px;font:800 14px/1 var(--f-game);letter-spacing:.08em}
@@ -658,6 +667,7 @@ const UI = {
   youreInvited: L(n => `${n}, you're invited`, n => `${n}, je bent uitgenodigd`),
   changingNotice: L(w => `You're changing the answer you sent${w ? ` on ${w}` : ''}. Nothing changes until you save.`, w => `Je past het antwoord aan dat je${w ? ` op ${w}` : ''} stuurde. Er verandert niets tot je opslaat.`),
   keepOld: L('Keep my old answer','Mijn oude antwoord houden'),
+  scrollHint: L('Let us know if you’re coming', 'Laat ons weten of je komt'),
   mainQuest: L(r => `Main quest: attend the wedding of Floor and Niels. Your role: <strong>${r}</strong>.`, r => `Hoofdmissie: de bruiloft van Floor en Niels bijwonen. Jouw rol: <strong>${r}</strong>.`),
   areYouComing: L('Are you coming?','Kom je?'), accept: L('Yes, I’m coming','Ja, ik kom'), decline: L('No, I can’t make it','Nee, ik kan er niet bij zijn'),
   acceptSub: L('Quest accepted. See you on the dance floor.','Missie aanvaard. Tot op de dansvloer.'), declineSub: L('We’ll miss you. (Really.)','We gaan je missen. (Echt.)'),
@@ -733,6 +743,14 @@ let achT, toastT;
 function achievement(title){
   const a = $('#ach');
   a.innerHTML = `<span class="trophy"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#2A1712" d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V6h3zm-1 5a2 2 0 0 0 1 1.7V8zm12 0v1.7A2 2 0 0 0 18 8z"/></svg></span><span><small>${t('achUnlocked')}</small><b>${esc(title)}</b></span>`;
+  // If the 'signed in' popup is still showing and the two would overlap (phones), slide in just below it instead.
+  a.style.top = '';
+  const tEl = $('#toast');
+  if (!tEl.classList.contains('hide')){
+    const tr = tEl.getBoundingClientRect(), ar = a.getBoundingClientRect();
+    const overlap = ar.left < tr.right + 8 && ar.right > tr.left - 8;
+    if (overlap) a.style.top = (tr.bottom + 10) + 'px';
+  }
   a.classList.remove('hide'); clearTimeout(achT); achT = setTimeout(() => a.classList.add('hide'), 3200);
 }
 function toast(name){
@@ -1156,8 +1174,16 @@ function renderInvite(){
       <div class="field"><label for="r-adv">${t('memoryLbl')}</label><textarea id="r-adv" placeholder="${t('memoryPh')}"></textarea></div>
       <div><button class="btn" type="submit" id="sendRsvp">${r ? t('saveNew') : t('sendRsvp')}</button></div>
       <p class="note">${g.live ? t('goesStraight') : t('demoNotSavedForm')}</p>
-    </form>`;
+    </form>
+    <button class="scroll-hint" type="button" data-act="toRsvp">${t('scrollHint')} <span aria-hidden="true">↓</span></button>`;
   wireRsvp(r);
+  // The floating pill shows until the question AND both answers are fully on screen (or scrolled past).
+  // Watching the last answer is enough: once it is completely visible, the question above it is too.
+  const pill = p.querySelector('.scroll-hint'), last = p.querySelector('#rsvp .choice .opt:last-of-type');
+  if (window.IntersectionObserver && pill && last){
+    new IntersectionObserver(([en]) => pill.classList.toggle('off', en.intersectionRatio > .99 || en.boundingClientRect.bottom < en.rootBounds.top),
+      { root:p, threshold:[0, .25, .5, .75, .99, 1] }).observe(last);
+  }
 }
 function wireRsvp(prev){
   const yes = $('#yes'), no = $('#no'), guilt = $('#guilt');
@@ -1207,6 +1233,7 @@ function wireRsvp(prev){
 $('#p-invite').addEventListener('click', e => {
   const g = state.guest, act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'edit' && g){ g.editing = true; g.justSent = false; renderInvite(); $('#p-invite').scrollTop = 0; }
+  if (act === 'toRsvp'){ const q = $('#rsvp .choice'); if (q) q.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' }); }
   if (act === 'cancel' && g){ g.editing = false; renderInvite(); $('#p-invite').scrollTop = 0; }
 });
 $('#p-invite').addEventListener('click', e => { if (e.target.closest('[data-act="sign"]')) openSignin(); });
@@ -1214,9 +1241,17 @@ $('#p-invite').addEventListener('click', e => { if (e.target.closest('[data-act=
 /* ================= SIGN IN ================= */
 function openSignin(){
   if (state.guest){ signOut(); return; }
-  $('#signin').classList.remove('hide'); $('#err').textContent = ''; if (!touch) setTimeout(() => $('#code').focus(), 50);
+  $('#signin').classList.remove('hide'); $('#err').textContent = ''; document.documentElement.classList.add('modal'); if (!touch) setTimeout(() => $('#code').focus(), 50);
 }
-function closeSignin(){ const si = $('#signin'); si.classList.add('hide'); si.classList.remove('typing'); }
+function closeSignin(){ const si = $('#signin'); si.classList.add('hide'); si.classList.remove('typing'); document.documentElement.classList.remove('modal'); }
+// While the sign-in window is open, swallow scroll gestures, except inside the window itself when it really
+// has something to scroll (the compact layout above the keyboard on small phones).
+document.addEventListener('touchmove', e => {
+  const si = $('#signin');
+  if (si.classList.contains('hide')) return;
+  if (si.contains(e.target) && si.scrollHeight > si.clientHeight + 1) return;
+  e.preventDefault();
+}, { passive:false });
 // Phones: the on-screen keyboard covers the bottom of the screen. Browsers don't say when it is open, but the
 // visible area (the "visual viewport") shrinks by a few hundred pixels when it is. Only then does the sign-in
 // window switch to its compact layout and fit itself into what is still visible; when the keyboard closes it
@@ -1300,6 +1335,11 @@ function signOut(){
 $('#signBtn').addEventListener('click', openSignin);
 $('#cancel').addEventListener('click', closeSignin);
 $('#codeForm').addEventListener('submit', e => { e.preventDefault(); signIn($('#code').value); });
+// Whatever they type is stored in capitals (not just shown that way), keeping the cursor where it was.
+$('#code').addEventListener('input', e => {
+  const el = e.target, up = el.value.toUpperCase();
+  if (up !== el.value){ const a = el.selectionStart, b = el.selectionEnd; el.value = up; try { el.setSelectionRange(a, b); } catch(_){} }
+});
 $('#demoCodes').hidden = !DEMO;
 document.querySelectorAll('.demo button').forEach(b => b.addEventListener('click', () => { $('#code').value = b.dataset.code; signIn(b.dataset.code); }));
 
